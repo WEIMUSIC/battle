@@ -1032,7 +1032,7 @@ function renderRemote(st){
   if(GROUP_K===undefined&&pendTeam!=null&&st.teams[pendTeam]){
     const t=st.teams[pendTeam],taken=new Set(ROOM?ROOM.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.role==='group'&&+p.presence.k===pendTeam).map(p=>+p.presence.s):[]);
     $('#rwho').textContent='音樂搶地盤';
-    box.innerHTML=`<div class="rjoin"><h2><span style="color:${t.color}">${esc(t.name)}</span>：選你們的小分隊</h2><div class="rjteams">${Array.from({length:st.sq||1},(_,q)=>`<button class="rjt" data-s="${q}" style="--c:${t.color}" ${taken.has(q)?'disabled':''}><b style="font-size:1.6em">${SQL(pendTeam,q)}</b><small>${taken.has(q)?'已有平板':'小分隊'}</small></button>`).join('')}</div>
+    box.innerHTML=`<div class="rjoin"><h2><span style="color:${t.color}">${esc(t.name)}</span>：選你們的小分隊</h2><div class="rbig" style="font-size:1.05em;margin-bottom:12px;background:#fff4dd">📋 請依組員<b>座號由小到大</b>安排：座號最小的選 <b>${SQL(pendTeam,0)}</b>，第二小的選 <b>${SQL(pendTeam,1)}</b>，依此類推。</div><div class="rjteams">${Array.from({length:st.sq||1},(_,q)=>`<button class="rjt" data-s="${q}" style="--c:${t.color}" ${taken.has(q)?'disabled':''}><b style="font-size:1.6em">${SQL(pendTeam,q)}</b><small>${taken.has(q)?'已有平板':'小分隊'}</small></button>`).join('')}</div>
       <button class="btn rjteacher" id="rjB">← 選別組</button></div>`;
     box.querySelectorAll('.rjt').forEach(b=>b.onclick=()=>chooseRole(pendTeam,+b.dataset.s));$('#rjB').onclick=()=>{pendTeam=null;lastSig='';renderRemote(null);};return;
   }
