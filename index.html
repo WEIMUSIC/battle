@@ -488,7 +488,7 @@ function newGame(cfg){
   S={v:1,className:cfg.className,n:cfg.n,level:cfg.level,topic:cfg.topic||'repeat',qTime:cfg.qTime,pickTime:cfg.pickTime,protect:cfg.protect?1:0,
     end:cfg.endMode==='time'?{mode:'time',min:cfg.min,left:cfg.min*60}:{mode:'rounds',rounds:cfg.rounds},
     teams:cfg.names.slice(0,cfg.n).map((nm,k)=>({name:nm||DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:k<BEAST.length?k:-1})),
-    mode:cfg.mode||'classic',map:cfg.mode==='brawl'?(cfg.map||'isle3'):'star',wrongCd:cfg.wrongCd||5,lockSec:cfg.lockSec==null?15:cfg.lockSec,ff:{},cd:{},fb:{},cq:null,
+    mode:cfg.mode||'classic',map:cfg.mode==='brawl'?(cfg.map||'isle3'):'star',wrongCd:cfg.wrongCd||5,bTime:cfg.bTime||0,lockSec:cfg.lockSec==null?15:cfg.lockSec,ff:{},cd:{},fb:{},cq:null,
     cells:{},round:0,phase:'idle',started:false,paused:false,timeUp:false,q:null,answers:{},res:null,pick:null,last:null,seq:0,log:[],roomCode:null};
   if(S.mode==='brawl'){
     S.end={mode:'time',min:cfg.min,left:cfg.min*60};S.cq={};
@@ -513,7 +513,7 @@ function bOpen(k,id){
   if(!S||S.phase!=='brawl'||S.paused||!(k>=0&&k<S.n))return;
   if(S.cd[k]&&S.cd[k]>now())return;
   if(!availFor(S,k).includes(id))return;
-  S.ff[k]={id,perm:shuffle(S.cq[id].opts.map((_,i)=>i))};delete S.fb[k];tone(740,.08);update();
+  S.ff[k]={id,perm:shuffle(S.cq[id].opts.map((_,i)=>i)),dl:S.bTime?now()+S.bTime*1000:null};delete S.fb[k];tone(740,.08);update();
 }
 function bAns(k,id,i){
   const f=S&&S.ff[k];if(!S||S.phase!=='brawl'||S.paused||!f||f.id!==id)return;
@@ -596,7 +596,7 @@ function togglePause(){
   if(!S||S.phase==='over')return;
   if(!S.paused){S.pausedAt=now();S.paused=true;S.rem={q:S.q&&S.phase==='q'?S.q.deadline-now():null,p:S.pick&&S.pick.deadline?S.pick.deadline-now():null};}
   else{S.paused=false;const dl=now()-(S.pausedAt||now());
-    if(S.mode==='brawl'){for(const k in S.cd)S.cd[k]+=dl;for(const id in S.cells)if(S.cells[id][2]!=null)S.cells[id][2]+=dl;}
+    if(S.mode==='brawl'){for(const k in S.cd)S.cd[k]+=dl;for(const k in S.ff)if(S.ff[k].dl)S.ff[k].dl+=dl;for(const id in S.cells)if(S.cells[id][2]!=null)S.cells[id][2]+=dl;}
     if(S.rem){if(S.rem.q!=null&&S.q)S.q.deadline=now()+S.rem.q;if(S.rem.p!=null&&S.pick)S.pick.deadline=now()+S.rem.p;}}
   update();
 }
@@ -626,6 +626,7 @@ function tick(){
   if(sec!==lastSec){lastSec=sec;
     const l=S.phase==='q'?qLeft():S.phase==='claim'?pLeft():99;
     if(!S.paused&&l>0&&l<=5&&(S.phase==='q'||S.phase==='claim'))sfx.tick();
+    if(S.mode==='brawl'&&!S.paused)for(const k in S.ff){const f=S.ff[k];if(f.dl&&f.dl<=t){delete S.ff[k];S.seq++;S.cd[k]=t+S.wrongCd*1000;S.fb[k]={ok:0,m:`⏰ 時間到！冷卻 ${S.wrongCd} 秒`,t,seq:S.seq};tone(260,.2,0,'sawtooth',.05);update();}}
     if(S.mode==='brawl'){let ch=false;for(const k in S.cd)if(S.cd[k]<=t){delete S.cd[k];ch=true;}for(const k in S.fb)if(t-S.fb[k].t>3500){delete S.fb[k];ch=true;}
       if(S.phase==='brawl')renderMap();}
     updateTimers();scheduleBroadcast();
@@ -730,7 +731,7 @@ function showHelp(){
   <li>別組的土地也可以搶，顏色會換成你們組的。</li></ol>
   <h3>🔒 保護規則</h3>${S&&S.protect?'剛被佔領的格子會上鎖，<b>這一題和下一題</b>都不能被搶，避免兩組一直來回搶。':'剛被佔領的格子，<b>同一題</b>裡不能再被別組搶走。'}
   <h3>⚔️ 大亂鬥模式</h3><ul><li>不用等老師出題：每塊地都有<b>固定的題目</b>，各組隨時在平板上點一塊跟自己土地相連的格子，就會跳出那塊地的題目。</li>
-  <li>答對就佔領（別組的地也能搶）；答錯要<b>冷卻幾秒</b>才能再挑戰。中央的題目比較難。</li>
+  <li>答對就佔領（別組的地也能搶）；答錯或超過作答時間，要<b>冷卻幾秒</b>才能再挑戰。中央的題目比較難。</li>
   <li>可以選「中央戰場」地圖：中間是一大片蜂巢格子，越靠近中央分數越高（中央 3 分、內圈 2 分）。</li>
   <li>剛被佔領的地會上鎖幾秒，時間一過又可以被搶，整場可以一直互搶到時間結束。</li></ul>
   <h3>🏁 結算</h3>同分時佔有中央的組獲勝；再同分就比土地塊數。被切斷、跟本部不相連的土地也照樣算分。</div>`,buttons:[{label:'知道了',v:1,cls:'primary'}]});
@@ -747,7 +748,7 @@ function showMenu(){
 function showSetup(){
   document.querySelectorAll('.ov').forEach(o=>o.remove());
   let pref={};try{pref=JSON.parse(localStorage.getItem(PREF_KEY)||'{}')||{};}catch(e){}
-  const cur=loadCur(),p=Object.assign({mode:'classic',wrongCd:5,lockSec:15,className:'',n:5,level:1,qTime:20,pickTime:15,endMode:'time',min:20,rounds:10,protect:true,names:DEFAULT_NAMES.slice(),sound:true},pref);
+  const cur=loadCur(),p=Object.assign({mode:'classic',bTime:20,wrongCd:5,lockSec:15,className:'',n:5,level:1,qTime:20,pickTime:15,endMode:'time',min:20,rounds:10,protect:true,names:DEFAULT_NAMES.slice(),sound:true},pref);
   const sel=(id,arr,v,f=x=>x)=>`<select id="${id}">${arr.map(a=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${f(a)}</option>`).join('')}</select>`;
   const ov=document.createElement('div');ov.className='ov';
   ov.innerHTML=`<div class="md setup"><h2>🏰 音樂搶地盤</h2>
@@ -759,6 +760,7 @@ function showSetup(){
       <div><label>難度</label>${sel('sLv',[1,2,3],p.level,x=>LV_NAME[x])}</div>
       <div><label>遊戲模式</label>${sel('sMode',['classic','brawl'],p.mode,x=>x==='classic'?'經典（老師出題、輪流選地）':'⚔️ 大亂鬥（每格固定題目）')}</div>
       <div class="onlyB"><label>地圖</label>${sel('sMap',Object.keys(MAPS),p.map||'isle3',x=>MAPS[x])}</div>
+      <div class="onlyB"><label>每題作答時間</label>${sel('sBt',[0,10,15,20,30],p.bTime,x=>x?x+' 秒':'不限時')}</div>
       <div class="onlyB"><label>答錯冷卻</label>${sel('sWcd',[3,5,8,10,15],p.wrongCd,x=>x+' 秒')}</div>
       <div class="onlyB"><label>佔領後保護</label>${sel('sLock',[0,10,15,20,30],p.lockSec,x=>x?x+' 秒不能被搶':'不保護')}</div>
       <div class="onlyC"><label>每題作答時間</label>${sel('sQt',[15,20,30,45,60],p.qTime,x=>x+' 秒')}</div>
@@ -781,7 +783,7 @@ function showSetup(){
   q('#sHelp').onclick=showHelp;
   if(q('#sRes'))q('#sRes').onclick=()=>{S=cur;S.paused=true;S.rem={q:S.phase==='q'?S.qTime*1000:null,p:S.phase==='claim'&&S.pick&&S.pick.deadline?S.pickTime*1000:null};ov.remove();startHost();toast('已接回上一局（目前暫停中，按 ▶ 繼續）');};
   q('#sGo').onclick=()=>{
-    const cfg={mode:q('#sMode').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
+    const cfg={mode:q('#sMode').value,bTime:+q('#sBt').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
       endMode:q('#sEnd').value,min:q('#sMin')?+q('#sMin').value:p.min,rounds:q('#sRounds')?+q('#sRounds').value:p.rounds,protect:q('#sProt').checked,
       names:Array.from({length:6},(_,k)=>names[k]||DEFAULT_NAMES[k]),sound:q('#sSnd').checked};
     SOUND=cfg.sound;try{localStorage.setItem(PREF_KEY,JSON.stringify(cfg));}catch(e){}
@@ -885,7 +887,7 @@ function buildState(){
   if(S.phase==='claim'&&S.pick){const k=curPicker();st.pick={k,avail:S.paused?[]:availFor(S,k),left:pLeft(),queue:S.pick.queue,qi:S.pick.qi,none:!!S.pick.none};}
   if(S.mode==='brawl'){
     st.locks=['_'].concat(Object.keys(S.cells).filter(id=>isProtected(S,id)));
-    st.ff={};for(const k in S.ff){const f=S.ff[k],q=S.cq[f.id];st.ff[k]={id:f.id,title:q.title,prompt:q.prompt,svg:q.svg,one:q.one,opts:f.perm.map(i=>q.opts[i])};}
+    st.ff={};for(const k in S.ff){const f=S.ff[k],q=S.cq[f.id];st.ff[k]={id:f.id,left:f.dl?secLeft(f.dl):0,title:q.title,prompt:q.prompt,svg:q.svg,one:q.one,opts:f.perm.map(i=>q.opts[i])};}
     st.cd={};for(const k in S.cd)st.cd[k]=secLeft(S.cd[k]);
     st.fb={};for(const k in S.fb)st.fb[k]={ok:S.fb[k].ok,m:S.fb[k].m,seq:S.fb[k].seq};
   }
@@ -1005,7 +1007,7 @@ function renderRemote(st){
   const sig0=JSON.stringify([st,GROUP_K,remoteSel],(k,v)=>k==='left'||k==='clock'?undefined:k==='cd'?!!mineOnly(v):(k==='ff'||k==='fb')&&GROUP_K!=null?mineOnly(v):v);
   if(st&&sig0!==lastSig0)pickPending=false;lastSig0=sig0;
   const sig=sig0+pickPending;
-  if(sig===lastSig&&box.firstChild){document.querySelectorAll('[data-rt]').forEach(e=>{const t=e.dataset.rt;e.textContent=t==='cd'?((st.cd||{})[GROUP_K]||0):t==='q'&&st.q?st.q.left:t==='p'&&st.pick?st.pick.left:t==='c'?st.clock:e.textContent;});return;}
+  if(sig===lastSig&&box.firstChild){document.querySelectorAll('[data-rt]').forEach(e=>{const t=e.dataset.rt;e.textContent=t==='ff'?(((st.ff||{})[GROUP_K]||{}).left||0):t==='cd'?((st.cd||{})[GROUP_K]||0):t==='q'&&st.q?st.q.left:t==='p'&&st.pick?st.pick.left:t==='c'?st.clock:e.textContent;});return;}
   lastSig=sig;
   if(!st||!st.teams){box.innerHTML='<div class="rmsg">⏳ 等待電腦的主畫面…<br><small>請確認電腦已經開始遊戲。</small></div>';$('#rwho').textContent='音樂搶地盤';return;}
   if(GROUP_K===undefined){
@@ -1037,7 +1039,7 @@ function renderRemote(st){
     const fbh=fb?`<div class="rbig ${fb.ok?'g':'b'}">${fb.m}</div>`:'';
     if(my){
       const pts=G(st).cells[my.id].pts;
-      box.innerHTML=`<div class="rbig me" style="--c:${me.color};animation:none">挑戰${CELL_NAME(st,my.id)}（${pts} 分）・${my.title}</div>
+      box.innerHTML=`<div class="rbig me" style="--c:${me.color};animation:none">挑戰${CELL_NAME(st,my.id)}（${pts} 分）・${my.title}${my.left?`　⏱ <span data-rt="ff">${my.left}</span> 秒`:''}</div>
         <div class="prompt">${my.prompt}</div>${my.svg?`<div class="svgwrap">${my.svg}</div>`:''}
         <div class="opts${my.one?' one':''}">${my.opts.map((h,i)=>`<button class="opt" data-i="${i}" ${pickPending?'disabled':''}><span class="lt">${L[i]}</span><span style="flex:1">${h}</span></button>`).join('')}</div>
         <div class="rctl"><button class="btn" id="bBack" ${pickPending?'disabled':''}>← 換一格</button></div>`;
