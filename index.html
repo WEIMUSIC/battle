@@ -512,6 +512,7 @@ function brawlStart(){if(!S||S.mode!=='brawl'||S.phase!=='idle'||S.paused)return
 function bOpen(k,id){
   if(!S||S.phase!=='brawl'||S.paused||!(k>=0&&k<S.n))return;
   if(S.cd[k]&&S.cd[k]>now())return;
+  if(S.ff[k])return;
   if(!availFor(S,k).includes(id))return;
   S.ff[k]={id,perm:shuffle(S.cq[id].opts.map((_,i)=>i)),dl:S.bTime?now()+S.bTime*1000:null};delete S.fb[k];tone(740,.08);update();
 }
