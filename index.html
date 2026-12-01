@@ -736,6 +736,41 @@ function modal({title,html,buttons=[{label:'確定',v:true,cls:'primary'}],wide}
 function toast(m){const d=document.createElement('div');d.className='toast';d.innerHTML=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2400);}
 function save(){if(!S||IS_REMOTE)return;try{localStorage.setItem(CUR_KEY,JSON.stringify(S));}catch(e){}}
 function loadCur(){try{const o=JSON.parse(localStorage.getItem(CUR_KEY)||'null');return o&&o.v===1?o:null;}catch(e){return null;}}
+function bankItems(){
+  const out=[];
+  BANK68.forEach((b,i)=>{
+    if(!b.gen){out.push({no:i+1,p:b.p,o:b.o,a:b.a,e:b.e});return;}
+    const vars=b.gen==='simple'?['2/4','3/4','4/4']:b.gen==='compound'?['6/8','9/8','12/8']:b.gen==='reverse'?[2,3,4]:[null];
+    vars.forEach((v,j)=>{let x;
+      if(b.gen==='simple')x={p:'選出屬於「單拍子」的拍號',o:[v,'6/8','9/8','12/8'].map(t=>tsig(t,1.6)),a:0,e:`${tsig(v,1.4)} 拍是單拍子（一拍細分成兩小拍）。6/8、9/8、12/8 都是複拍子（一大拍再細分成三小拍）。`};
+      else if(b.gen==='compound')x={p:'選出屬於「複拍子」的拍號',o:[v,'2/4','3/4','4/4'].map(t=>tsig(t,1.6)),a:0,e:`${tsig(v,1.4)} 拍是複拍子（一大拍再細分成三小拍）。2/4、3/4、4/4 都是單拍子（一拍細分成兩小拍）。`};
+      else if(b.gen==='reverse'){const nm={2:'兩',3:'三',4:'四'}[v],ok=(v*3)+'/8';x={p:`在複拍子裡，一小節有${nm}大拍，以八分音符為一小拍，請問拍號會是什麼？`,o:[ok,v+'/4',v+'/8','（另一個複拍子拍號）'].map(t=>t.includes('/')?tsig(t,1.6):t),a:0,e:`${nm}大拍就是 ${v}×3＝${v*3} 個八分音符，所以拍號是 ${tsig(ok,1.4)}。`};}
+      else if(b.gen==='beats9')x={p:`${tsig('9/8',1.6)} 拍一小節有幾拍？`,o:['3 大拍（9 個八分音符）','9 大拍','8 拍','2 大拍'],a:0,e:'每小節 9 個八分音符，每 3 個合成一大拍，所以是 3 大拍。'};
+      else if(b.gen==='beats12')x={p:`${tsig('12/8',1.6)} 拍一小節有幾拍？`,o:['4 大拍（12 個八分音符）','12 大拍','8 拍','3 大拍'],a:0,e:'每小節 12 個八分音符，每 3 個合成一大拍，所以是 4 大拍。'};
+      out.push(Object.assign({no:(i+1)+(vars.length>1?'-'+(j+1):'')},x));});
+  });
+  return out;
+}
+function showBank(tab){
+  tab=tab==='rep'?'rep':'six8';
+  const item=(x)=>`<div style="border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:#fff">
+    <div style="font-weight:900">第 ${x.no} 題　${x.p}</div>${x.svg?`<div class="svgwrap" style="margin:6px 0">${x.svg}</div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:6px 0">${x.o.map((o,i)=>`<div style="${i===x.a?'color:var(--good);font-weight:900':''}">${L[i]}. ${o}${i===x.a?' ✔ 正確答案':''}</div>`).join('')}</div>
+    <div style="font-size:.9em;color:var(--muted)">解析：${x.e}</div></div>`;
+  let html=`<div class="btns" style="justify-content:flex-start;margin:0 0 8px"><button class="btn ${tab==='six8'?'primary':''}" data-t="six8">單拍子與複拍子</button><button class="btn ${tab==='rep'?'primary':''}" data-t="rep">反覆記號</button></div>`;
+  if(tab==='six8')html+=`<div style="font-size:.9em;color:var(--muted)">共 ${BANK68.length} 題（有幾題會隨機換拍號，下面把每種變化都列出來）。出題時 ABCD 順序會打亂，這裡一律把正確答案放在 A。</div>`+bankItems().map(item).join('');
+  else{
+    html+=`<div style="font-size:.9em;color:var(--muted)">反覆記號的題目是電腦依難度自動產生的，每次都不一樣。下面隨機抽出初級、中級、高級各 3 題，可以按「再抽一批」多看幾次。</div>`;
+    [1,2,3].forEach(lv=>{html+=`<h3>${LV_NAME[lv]}</h3>`;for(let n=0;n<3;n++){const q=makeQ(lv),a=q.options.findIndex(o=>o.ok);html+=item({no:`${LV_NAME[lv]}-${n+1}`,p:q.prompt,svg:q.svg,o:q.options.map(o=>o.html),a,e:q.explain});}});
+  }
+  html+=`<div style="margin-top:10px;padding:8px 12px;background:#fff4dd;border-radius:12px">✏️ 發現有錯的題目，把「題號」和「哪裡錯、應該怎麼改」告訴 Claude，就會幫你修改並更新上網。</div>`;
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="md" style="max-width:1000px"><h2>📚 檢查題庫</h2>${html}<div class="btns">${tab==='rep'?'<button class="btn" id="bkMore">🔄 再抽一批</button>':''}<button class="btn primary" id="bkOk">關閉</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ov.remove();showBank(b.dataset.t);});
+  ov.querySelector('#bkOk').onclick=()=>ov.remove();
+  const m=ov.querySelector('#bkMore');if(m)m.onclick=()=>{ov.remove();showBank('rep');};
+}
 function showHelp(){
   modal({title:'📖 音樂搶地盤 規則',wide:true,html:`<div class="guide">
   <h3>🎯 目標</h3>時間到（或題目出完）時，<b>土地分數最多</b>的組獲勝。
@@ -754,9 +789,10 @@ function showHelp(){
   <h3>🏁 結算</h3>同分時佔有中央的組獲勝；再同分就比土地塊數。被切斷、跟本部不相連的土地也照樣算分。</div>`,buttons:[{label:'知道了',v:1,cls:'primary'}]});
 }
 function showMenu(){
-  modal({title:'⚙️ 選單',html:'要做什麼？',buttons:[{label:'🏁 現在結算',v:'end'},{label:'🆕 新的一局',v:'new'},{label:'🔊 音效：'+(SOUND?'開':'關'),v:'snd'},{label:'取消',v:0,cls:'primary'}]}).then(v=>{
+  modal({title:'⚙️ 選單',html:'要做什麼？',buttons:[{label:'🏁 現在結算',v:'end'},{label:'🆕 新的一局',v:'new'},{label:'🔊 音效：'+(SOUND?'開':'關'),v:'snd'},{label:'📚 檢查題庫',v:'bank'},{label:'取消',v:0,cls:'primary'}]}).then(v=>{
     if(v==='end'){modal({title:'確定現在結算？',html:'會直接結束這一局，算出名次。',buttons:[{label:'取消',v:0},{label:'結算',v:1,cls:'primary'}]}).then(o=>{if(o)finishGame();});}
     else if(v==='new')showSetup();
+    else if(v==='bank')showBank();
     else if(v==='snd'){SOUND=!SOUND;toast('音效 '+(SOUND?'開':'關'));}
   });
 }
@@ -789,7 +825,7 @@ function showSetup(){
     <label>組名</label><div class="names" id="sNames"></div>
     <label class="chk onlyC"><input type="checkbox" id="sProt" ${p.protect?'checked':''}> 🔒 保護規則：剛被佔領的格子，下一題也不能被搶回去</label>
     <label class="chk"><input type="checkbox" id="sSnd" ${p.sound!==false?'checked':''}> 🔊 音效</label>
-    <div class="btns"><button class="btn" id="sHelp">📖 規則</button><button class="btn primary big" id="sGo">開始新的一局</button></div></div>`;
+    <div class="btns"><button class="btn" id="sBank">📚 檢查題庫</button><button class="btn" id="sHelp">📖 規則</button><button class="btn primary big" id="sGo">開始新的一局</button></div></div>`;
   document.body.appendChild(ov);
   const q=s=>ov.querySelector(s);
   const names=p.names.slice();
@@ -798,7 +834,7 @@ function showSetup(){
   const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[10,15,20,25,30,40],p.min,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
   const drawMode=()=>{const b=q('#sMode').value==='brawl';ov.querySelectorAll('.onlyB').forEach(e=>e.style.display=b?'':'none');ov.querySelectorAll('.onlyC').forEach(e=>e.style.display=b?'none':'');if(b&&q('#sEnd').value!=='time'){q('#sEnd').value='time';drawEnd();}};
   drawNames();drawEnd();drawMode();q('#sN').onchange=drawNames;q('#sEnd').onchange=drawEnd;q('#sMode').onchange=drawMode;
-  q('#sHelp').onclick=showHelp;
+  q('#sHelp').onclick=showHelp;q('#sBank').onclick=()=>showBank('six8');
   if(q('#sRes'))q('#sRes').onclick=()=>{S=cur;S.paused=true;S.rem={q:S.phase==='q'?S.qTime*1000:null,p:S.phase==='claim'&&S.pick&&S.pick.deadline?S.pickTime*1000:null};ov.remove();startHost();toast('已接回上一局（目前暫停中，按 ▶ 繼續）');};
   q('#sGo').onclick=()=>{
     const cfg={mode:q('#sMode').value,sq:+q('#sSq').value,bTime:+q('#sBt').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
