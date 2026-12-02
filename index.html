@@ -199,7 +199,7 @@ button.opt{cursor:pointer}button.opt:disabled{cursor:default}
     <div class="card phase" id="phase"></div>
     <div class="card" id="teams"></div>
     <div class="card log" id="log"></div>
-    <div class="sidebtns"><button class="btn" id="bConn">📱 連線</button><button class="btn" id="bGuide">🎬 說明</button><button class="btn" id="bHelp">📖 規則</button><button class="btn" id="bMenu">⚙️ 選單</button></div>
+    <div class="sidebtns"><button class="btn" id="bConn">📱 連線</button><button class="btn" id="bGuide">🎬 說明</button><button class="btn" id="bHelp">📖 規則</button><button class="btn" id="bBgm">🎵 音樂</button><button class="btn" id="bMenu">⚙️ 選單</button></div>
     <div id="remoteBadge" class="rbadge"></div>
   </div>
 </div>
@@ -563,7 +563,7 @@ function newGame(cfg){
   S={v:1,className:cfg.className,n:cfg.n,level:cfg.level,topic:cfg.topic||'repeat',qTime:cfg.qTime,pickTime:cfg.pickTime,protect:cfg.protect?1:0,
     end:cfg.endMode==='time'?{mode:'time',min:cfg.min,left:cfg.min*60}:{mode:'rounds',rounds:cfg.rounds},
     teams:cfg.names.slice(0,cfg.n).map((nm,k)=>({name:nm||DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:TEAM_AV[k]??-1})),
-    mode:cfg.mode||'classic',map:cfg.mode==='brawl'?(cfg.map||'isle3'):'star',wrongCd:cfg.wrongCd||5,bTime:cfg.bTime||0,sq:cfg.mode==='brawl'?(cfg.sq||6):1,sqs:{},stars:{},streak:{},ach:[],achSeq:0,lockSec:cfg.lockSec==null?15:cfg.lockSec,ff:{},cd:{},fb:{},cq:null,
+    bgm:cfg.bgm!==false,bgmSrc:cfg.bgmSrc||'',mode:cfg.mode||'classic',map:cfg.mode==='brawl'?(cfg.map||'isle3'):'star',wrongCd:cfg.wrongCd||5,bTime:cfg.bTime||0,sq:cfg.mode==='brawl'?(cfg.sq||6):1,sqs:{},stars:{},streak:{},ach:[],achSeq:0,lockSec:cfg.lockSec==null?15:cfg.lockSec,ff:{},cd:{},fb:{},cq:null,
     cells:{},round:0,phase:'idle',started:false,paused:false,timeUp:false,q:null,answers:{},res:null,pick:null,last:null,seq:0,log:[],roomCode:null};
   if(S.mode==='brawl'){
     S.end={mode:'time',min:cfg.min,left:cfg.min*60};S.cq={};
@@ -583,6 +583,20 @@ function autoHomes(){
   const free=shuffle(Object.keys(G(S).cells).filter(id=>id[0]==='h'&&ownerOf(S.cells,id)<0));
   S.teams.forEach((t,k)=>{if(!homeOf(S,k)&&free.length)S.cells[free.pop()]=[k,0,0];});
 }
+/* ---------- 背景音樂（Suno） ---------- */
+const BGM_DEFAULT='e7a6f9e4-1eec-4cf8-9f13-e6f0f6418b13';/* Frantic Boss Rush */
+let BGM=null,BGM_ON=true,BGM_BAD={};
+function bgmUrl(v){v=String(v||'').trim();if(!v)return null;const m=v.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(m)return 'https://cdn1.suno.ai/'+m[0].toLowerCase()+'.mp3';if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(\?|$)/i.test(v))return v;return null;}
+function bgmPlay(){
+  if(IS_REMOTE||!S||!BGM_ON||S.bgm===false)return;
+  const url=bgmUrl(S.bgmSrc||BGM_DEFAULT);if(!url||BGM_BAD[url])return;
+  if(!BGM||BGM.dataset.u!==url){if(BGM)BGM.pause();BGM=new Audio(url);BGM.dataset.u=url;BGM.loop=true;BGM.volume=.35;
+    BGM.onerror=()=>{BGM_BAD[url]=1;updBgmBtn();toast('🎵 背景音樂載入失敗（請確認網路，或 Suno 歌曲是否設為公開）');BGM=null;};}
+  BGM.play().catch(()=>{});updBgmBtn();
+}
+function bgmStop(){if(BGM)BGM.pause();updBgmBtn();}
+function bgmSync(){if(!S||IS_REMOTE)return;const run=(S.phase==='brawl'||(S.mode!=='brawl'&&S.started&&S.phase!=='over'))&&!S.paused;run?bgmPlay():bgmStop();}
+function updBgmBtn(){const b=$('#bBgm');if(b)b.textContent=BGM_ON&&BGM&&!BGM.paused?'🎵 音樂開':'🔇 音樂關';}
 function brawlStart(){if(!S||S.mode!=='brawl'||S.phase!=='idle'||S.paused)return;autoHomes();S.phase='brawl';S.started=true;sfx.go();logMsg('⚔️ 大亂鬥開始！');update();}
 const sqOf=v=>{v=+v;return v>=0&&v<(S.sq||1)?v:0;};
 function freshQ(){const q=TOPICS[S.topic].make(S.level);return{title:q.title,prompt:q.prompt,svg:q.svg||'',opts:q.options.map(o=>o.html),ci:q.options.findIndex(o=>o.ok),one:!!q.one};}
@@ -745,7 +759,7 @@ function tick(){
 
 /* ---------- 主畫面畫面 ---------- */
 function update(){render();save();scheduleBroadcast();}
-function render(){if(!S||IS_REMOTE)return;renderMap();renderSide();renderOverlay();showAch(S.ach||[]);}
+function render(){if(!S||IS_REMOTE)return;bgmSync();renderMap();renderSide();renderOverlay();showAch(S.ach||[]);}
 let achShown=null,achQ=[],achBusy=false;
 function showAch(list){
   if(!list)return;const mx=list.reduce((m,a)=>Math.max(m,a.seq),0);
@@ -933,6 +947,8 @@ function showSetup(){
     <label>組名</label><div class="names" id="sNames"></div>
     <label class="chk onlyC"><input type="checkbox" id="sProt" ${p.protect?'checked':''}> 🔒 保護規則：剛被佔領的格子，下一題也不能被搶回去</label>
     <label class="chk"><input type="checkbox" id="sSnd" ${p.sound!==false?'checked':''}> 🔊 音效</label>
+    <label class="chk"><input type="checkbox" id="sBgm" ${p.bgm!==false?'checked':''}> 🎵 背景音樂（遊戲進行時播放，暫停／結束時停止）</label>
+    <div style="font-size:.85em;margin:2px 0 0 26px;color:var(--muted)">要換歌：貼上 Suno 歌曲頁網址（網址裡要有 suno.com/song/… 那串長代碼）或 mp3 網址，留空＝預設〈Frantic Boss Rush〉<br><input type="text" id="sBgmSrc" value="${esc(p.bgmSrc||'')}" placeholder="https://suno.com/song/xxxxxxxx-xxxx-…" style="margin-top:4px"></div>
     <div class="btns"><button class="btn" id="sBank">📚 檢查題庫</button><button class="btn" id="sHelp">📖 規則</button><button class="btn primary big" id="sGo">開始新的一局</button></div></div>`;
   document.body.appendChild(ov);
   const q=s=>ov.querySelector(s);
@@ -947,7 +963,7 @@ function showSetup(){
   q('#sGo').onclick=()=>{
     const cfg={mode:q('#sMode').value,sq:+q('#sSq').value,bTime:+q('#sBt').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
       endMode:q('#sEnd').value,min:q('#sMin')?+q('#sMin').value:10,rounds:q('#sRounds')?+q('#sRounds').value:p.rounds,protect:q('#sProt').checked,
-      names:Array.from({length:6},(_,k)=>names[k]||DEFAULT_NAMES[k]),sound:q('#sSnd').checked};
+      bgm:q('#sBgm').checked,bgmSrc:q('#sBgmSrc').value.trim(),names:Array.from({length:6},(_,k)=>names[k]||DEFAULT_NAMES[k]),sound:q('#sSnd').checked};
     SOUND=cfg.sound;try{localStorage.setItem(PREF_KEY,JSON.stringify(cfg));}catch(e){}
     const oldRoom=S&&S.roomCode;
     newGame(cfg);if(oldRoom)S.roomCode=oldRoom;
@@ -1416,7 +1432,7 @@ function renderRemote(st){
 
 /* ---------- 啟動 ---------- */
 setInterval(tick,250);
-$('#bConn').onclick=showConnect;$('#gcode').onclick=showConnect;$('#bGuide').onclick=showGuide;$('#bHelp').onclick=showHelp;$('#bMenu').onclick=showMenu;
+$('#bConn').onclick=showConnect;$('#bBgm').onclick=()=>{BGM_ON=!(BGM_ON&&BGM&&!BGM.paused);if(BGM_ON){if(S)S.bgm=true;bgmPlay();}else bgmStop();};$('#gcode').onclick=showConnect;$('#bGuide').onclick=showGuide;$('#bHelp').onclick=showHelp;$('#bMenu').onclick=showMenu;
 if(qs.get('room'))startTablet();else if(qs.has('join'))showJoin();else showSetup();
 </script>
 </body>
