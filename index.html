@@ -1040,7 +1040,7 @@ async function showConnect(){
 }
 
 /* ---------- 平板端 ---------- */
-function roleKey(){return 'td_role_'+(qs.get('room')||'');}
+function roleKey(){return 'td_role_'+(qs.get('room')||'')+(qs.get('dev')?'_'+qs.get('dev'):'');}
 async function startTablet(){
   IS_REMOTE=true;$('#app').style.display='none';$('#remote').hidden=false;
   const code=qs.get('room');$('#rcode').textContent='代碼 '+code;
