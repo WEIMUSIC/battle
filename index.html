@@ -871,7 +871,7 @@ function showMenu(){
 function showSetup(){
   document.querySelectorAll('.ov').forEach(o=>o.remove());
   let pref={};try{pref=JSON.parse(localStorage.getItem(PREF_KEY)||'{}')||{};}catch(e){}
-  const cur=loadCur(),p=Object.assign({mode:'classic',sq:6,bTime:20,wrongCd:5,lockSec:15,className:'',n:5,level:1,qTime:20,pickTime:15,endMode:'time',min:20,rounds:10,protect:true,names:DEFAULT_NAMES.slice(),sound:true},pref);
+  const cur=loadCur(),p=Object.assign({mode:'classic',sq:6,bTime:20,wrongCd:5,lockSec:15,className:'',n:5,level:1,qTime:20,pickTime:15,endMode:'time',min:10,rounds:10,protect:true,names:DEFAULT_NAMES.slice(),sound:true},pref);
   const sel=(id,arr,v,f=x=>x)=>`<select id="${id}">${arr.map(a=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${f(a)}</option>`).join('')}</select>`;
   const ov=document.createElement('div');ov.className='ov';
   ov.innerHTML=`<div class="md setup"><h2>🏰 音樂搶地盤</h2>
@@ -901,14 +901,14 @@ function showSetup(){
   const names=p.names.slice();
   const drawNames=()=>{const n=+q('#sN').value;q('#sNames').innerHTML=Array.from({length:n},(_,k)=>`<input type="text" data-k="${k}" value="${esc(names[k]||DEFAULT_NAMES[k])}" style="--c:${TEAM_COLORS[k]}">`).join('');
     q('#sNames').querySelectorAll('input').forEach(i=>i.oninput=()=>names[+i.dataset.k]=i.value.trim());};
-  const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[3,5,10,15,20,25,30,40],p.min,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
+  const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[3,5,10],[3,5,10].includes(+p.min)?p.min:10,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
   const drawMode=()=>{const b=q('#sMode').value==='brawl';ov.querySelectorAll('.onlyB').forEach(e=>e.style.display=b?'':'none');ov.querySelectorAll('.onlyC').forEach(e=>e.style.display=b?'none':'');if(b&&q('#sEnd').value!=='time'){q('#sEnd').value='time';drawEnd();}};
   drawNames();drawEnd();drawMode();q('#sN').onchange=drawNames;q('#sEnd').onchange=drawEnd;q('#sMode').onchange=drawMode;
   q('#sHelp').onclick=showHelp;q('#sBank').onclick=()=>showBank('six8');
   if(q('#sRes'))q('#sRes').onclick=()=>{S=cur;S.paused=true;S.rem={q:S.phase==='q'?S.qTime*1000:null,p:S.phase==='claim'&&S.pick&&S.pick.deadline?S.pickTime*1000:null};ov.remove();startHost();toast('已接回上一局（目前暫停中，按 ▶ 繼續）');};
   q('#sGo').onclick=()=>{
     const cfg={mode:q('#sMode').value,sq:+q('#sSq').value,bTime:+q('#sBt').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
-      endMode:q('#sEnd').value,min:q('#sMin')?+q('#sMin').value:p.min,rounds:q('#sRounds')?+q('#sRounds').value:p.rounds,protect:q('#sProt').checked,
+      endMode:q('#sEnd').value,min:q('#sMin')?+q('#sMin').value:10,rounds:q('#sRounds')?+q('#sRounds').value:p.rounds,protect:q('#sProt').checked,
       names:Array.from({length:6},(_,k)=>names[k]||DEFAULT_NAMES[k]),sound:q('#sSnd').checked};
     SOUND=cfg.sound;try{localStorage.setItem(PREF_KEY,JSON.stringify(cfg));}catch(e){}
     const oldRoom=S&&S.roomCode;
