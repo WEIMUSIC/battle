@@ -51,7 +51,7 @@ button{font-family:inherit}
 .log{font-size:.85em;max-height:150px;overflow:auto}
 .log div{padding:2px 0;border-left:4px solid var(--c);padding-left:6px;margin:3px 0}
 .sidebtns{display:flex;gap:6px;flex-wrap:wrap}
-.sidebtns .btn{flex:1;font-size:.9em;padding:.5em .6em}
+.sidebtns .btn{flex:1 1 40%;font-size:.9em;padding:.5em .6em;white-space:nowrap}
 .rbadge{font-size:.8em;color:var(--muted);background:#f3ead8;border-radius:10px;padding:6px 10px}
 .rbadge.on{color:#1f6d40;background:#e3f4e8}
 .ov{position:fixed;inset:0;background:rgba(40,30,60,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -214,6 +214,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const INK='#2b2a33';
 const TEAM_COLORS=['#d93636','#e0a100','#2e9e5b','#2e7de0','#8e5cd9','#2b2a33'];
+const TEAM_AV=[2,0,3,4,1,5];/* 青龍 朱雀 玄武 白虎 麒麟 天馬 */
 const DEFAULT_NAMES=['第一組','第二組','第三組','第四組','第五組','第六組'];
 const LV_NAME={1:'初級',2:'中級',3:'高級'};
 const L='ABCD';
@@ -555,7 +556,7 @@ function logMsg(msg,k){S.log.unshift({m:msg,c:k!=null&&S.teams[k]?S.teams[k].col
 function newGame(cfg){
   S={v:1,className:cfg.className,n:cfg.n,level:cfg.level,topic:cfg.topic||'repeat',qTime:cfg.qTime,pickTime:cfg.pickTime,protect:cfg.protect?1:0,
     end:cfg.endMode==='time'?{mode:'time',min:cfg.min,left:cfg.min*60}:{mode:'rounds',rounds:cfg.rounds},
-    teams:cfg.names.slice(0,cfg.n).map((nm,k)=>({name:nm||DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:k<BEAST.length?k:-1})),
+    teams:cfg.names.slice(0,cfg.n).map((nm,k)=>({name:nm||DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:TEAM_AV[k]??-1})),
     mode:cfg.mode||'classic',map:cfg.mode==='brawl'?(cfg.map||'isle3'):'star',wrongCd:cfg.wrongCd||5,bTime:cfg.bTime||0,sq:cfg.mode==='brawl'?(cfg.sq||6):1,sqs:{},lockSec:cfg.lockSec==null?15:cfg.lockSec,ff:{},cd:{},fb:{},cq:null,
     cells:{},round:0,phase:'idle',started:false,paused:false,timeUp:false,q:null,answers:{},res:null,pick:null,last:null,seq:0,log:[],roomCode:null};
   if(S.mode==='brawl'){
@@ -1139,8 +1140,8 @@ function showGuide(){
     const est=Math.max(4500,txt.length*230);
     if(voice&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(txt.replace(/[★🔒①-⑨]/g,''));u.lang='zh-TW';u.rate=1;const v=speechSynthesis.getVoices().find(v=>/zh[-_](TW|HK)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));if(v)u.voice=v;u.onend=()=>later(end,900);u.onerror=()=>later(end,est);speechSynthesis.speak(u);later(end,est+6000);return;}catch(e){}}
     later(end,est);};
-  const teams=(S&&S.teams?S.teams:DEFAULT_NAMES.map((nm,k)=>({name:nm,color:TEAM_COLORS[k],av:k}))).slice(0,5).map((t,k)=>({k,name:t.name,color:t.color,av:t.av}));
-  while(teams.length<5){const k=teams.length;teams.push({k,name:DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:k});}
+  const teams=(S&&S.teams?S.teams:DEFAULT_NAMES.map((nm,k)=>({name:nm,color:TEAM_COLORS[k],av:TEAM_AV[k]}))).slice(0,5).map((t,k)=>({k,name:t.name,color:t.color,av:t.av}));
+  while(teams.length<5){const k=teams.length;teams.push({k,name:DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:TEAM_AV[k]});}
   const ME=4;
   const demo=(cells,extra)=>Object.assign({mode:'brawl',map:'sky',n:5,teams,cells:cells||{},round:0,protect:0,lockSec:15,phase:'brawl',locks:['_']},extra||{});
   const homes={h0:[ME,0,0],h1:[0,0,0],h2:[1,0,0],h3:[3,0,0],h4:[2,0,0]};
