@@ -894,8 +894,13 @@ function mockDBA(){
     onChildAdded(p,cb){const seen=new Set();const f=()=>{const o=at(get(),p)||{};Object.keys(o).sort().forEach(k=>{if(!seen.has(k)){seen.add(k);cb(k,o[k]);}});};Ls.push(f);setTimeout(f,0);return()=>{};},
     onDisconnectRemove(){},onConnected(cb){setTimeout(()=>cb(true),0);}};
 }
+function devId(){
+  if(qs.get('dev'))return 'd'+qs.get('dev').replace(/[^a-zA-Z0-9]/g,'');
+  let d=null;try{d=localStorage.getItem('td_dev');if(!d){d='d'+Math.random().toString(36).slice(2,12);localStorage.setItem('td_dev',d);}}catch(e){d='d'+Math.random().toString(36).slice(2,12);}
+  return d;
+}
 function makeRoom(dba,code){
-  const base='rooms/'+code,me=Math.random().toString(36).slice(2,10);
+  const base='rooms/'+code,me=IS_REMOTE?devId():Math.random().toString(36).slice(2,10);
   let pres={},peers=[],conn=false,closed=false;const H={},PH=[],CH=[],OFF=[];
   const fire=(topic,data)=>(H[topic]||[]).forEach(f=>{try{f({data});}catch(e){console.error(e);}});
   OFF.push(dba.onValue(base+'/state',v=>{if(v&&!closed)fire('state',v);}));
@@ -993,7 +998,7 @@ function initRoom(){
   if(!roomInited){roomInited=true;
     setInterval(()=>{if(!ROOM)return;if(!IS_REMOTE)broadcast(true);else if(Date.now()-lastStateAt>8000)ROOM.emit('cmd',{a:'hello'}).catch(()=>{});updateBadge();},5000);}
   lastSent='';
-  ROOM.presence(IS_REMOTE?(GROUP_K===undefined?{role:'lobby',k:null}:GROUP_K!=null?{role:'group',k:GROUP_K}:{role:'remote',k:null}):{role:'main'}).catch(()=>{});
+  ROOM.presence(IS_REMOTE?(GROUP_K===undefined?{role:'lobby',k:null}:GROUP_K!=null?{role:'group',k:GROUP_K,s:GROUP_S||0}:{role:'remote',k:null}):{role:'main'}).catch(()=>{});
   ROOM.on('cmd',m=>{if(!IS_REMOTE)handleCmd(m.data);});
   ROOM.on('state',m=>{if(!IS_REMOTE)return;lastStateAt=Date.now();renderRemote(m.data);});
   ROOM.onPeers(()=>{updateBadge();if(!IS_REMOTE)setTimeout(()=>broadcast(true),300);});
@@ -1040,7 +1045,7 @@ async function startTablet(){
   IS_REMOTE=true;$('#app').style.display='none';$('#remote').hidden=false;
   const code=qs.get('room');$('#rcode').textContent='代碼 '+code;
   $('#rbody').innerHTML='<div class="rmsg">⏳ 連線中…</div>';
-  const saved=sessionStorage.getItem(roleKey());
+  let saved=null;try{saved=localStorage.getItem(roleKey());}catch(e){}
   GROUP_K=saved!=null&&saved!==''?(saved==='t'?null:+saved.split('_')[0]):undefined;GROUP_S=saved&&saved.includes('_')?+saved.split('_')[1]:0;
   await connectFB(code);
   if(!ROOM){$('#rbody').innerHTML='<div class="rmsg">⚠️ 連不上遊戲<br><small>請重新掃描主畫面上的 QR Code，並確認平板有連上網路。</small></div>';return;}
@@ -1049,11 +1054,11 @@ async function startTablet(){
 }
 function chooseRole(k,sq){
   if(k!=null&&sq==null&&lastState&&lastState.mode==='brawl'&&(lastState.sq||1)>1){pendTeam=k;lastSig='';renderRemote(null);return;}
-  pendTeam=null;GROUP_K=k;GROUP_S=sq||0;try{sessionStorage.setItem(roleKey(),k==null?'t':k+'_'+GROUP_S);}catch(e){}
+  pendTeam=null;GROUP_K=k;GROUP_S=sq||0;try{localStorage.setItem(roleKey(),k==null?'t':k+'_'+GROUP_S);}catch(e){}
   if(ROOM)ROOM.presence(k==null?{role:'remote',k:null,s:null}:{role:'group',k,s:GROUP_S}).catch(()=>{});
   sfx.coin();renderRemote(null);
 }
-function exitRole(){try{sessionStorage.removeItem(roleKey());}catch(e){}GROUP_K=undefined;pendTeam=null;GROUP_S=0;if(ROOM)ROOM.presence({role:'lobby',k:null}).catch(()=>{});renderRemote(null);}
+function exitRole(){try{localStorage.removeItem(roleKey());}catch(e){}GROUP_K=undefined;pendTeam=null;GROUP_S=0;if(ROOM)ROOM.presence({role:'lobby',k:null}).catch(()=>{});renderRemote(null);}
 function renderRemote(st){
   if(!IS_REMOTE)return;
   const prev=lastState;if(st)lastState=st;st=lastState;
@@ -1068,9 +1073,9 @@ function renderRemote(st){
   if(GROUP_K===undefined&&pendTeam!=null&&st.teams[pendTeam]){
     const t=st.teams[pendTeam],taken=new Set(ROOM?ROOM.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.role==='group'&&+p.presence.k===pendTeam).map(p=>+p.presence.s):[]);
     $('#rwho').textContent='音樂搶地盤';
-    box.innerHTML=`<div class="rjoin"><h2><span style="color:${t.color}">${esc(t.name)}</span>：選你們的小分隊</h2><div class="rbig" style="font-size:1.05em;margin-bottom:12px;background:#fff4dd">📋 請依組員<b>座號由小到大</b>安排：座號最小的選 <b>${SQL(pendTeam,0)}</b>，第二小的選 <b>${SQL(pendTeam,1)}</b>，依此類推。</div><div class="rjteams">${Array.from({length:st.sq||1},(_,q)=>`<button class="rjt" data-s="${q}" style="--c:${t.color}" ${taken.has(q)?'disabled':''}><b style="font-size:1.6em">${SQL(pendTeam,q)}</b><small>${taken.has(q)?'已有平板':'小分隊'}</small></button>`).join('')}</div>
+    box.innerHTML=`<div class="rjoin"><h2><span style="color:${t.color}">${esc(t.name)}</span>：選你們的小分隊</h2><div class="rbig" style="font-size:1.05em;margin-bottom:12px;background:#fff4dd">📋 請依組員<b>座號由小到大</b>安排：座號最小的選 <b>${SQL(pendTeam,0)}</b>，第二小的選 <b>${SQL(pendTeam,1)}</b>，依此類推。</div><div class="rjteams">${Array.from({length:st.sq||1},(_,q)=>`<button class="rjt" data-s="${q}" style="--c:${t.color}" ><b style="font-size:1.6em">${SQL(pendTeam,q)}</b><small>${taken.has(q)?'已有平板（可接手）':'小分隊'}</small></button>`).join('')}</div>
       <button class="btn rjteacher" id="rjB">← 選別組</button></div>`;
-    box.querySelectorAll('.rjt').forEach(b=>b.onclick=()=>chooseRole(pendTeam,+b.dataset.s));$('#rjB').onclick=()=>{pendTeam=null;lastSig='';renderRemote(null);};return;
+    box.querySelectorAll('.rjt').forEach(b=>b.onclick=()=>{const q=+b.dataset.s;if(!taken.has(q)){chooseRole(pendTeam,q);return;}const tk=pendTeam;modal({title:`${SQL(tk,q)} 顯示已有平板`,html:'如果是你剛剛不小心跳出遊戲，按「接手」就能回到原本的小分隊繼續玩。<br><br>如果不是，請按「取消」，選別的小分隊。',buttons:[{label:'取消',v:0},{label:'接手',v:1,cls:'primary'}]}).then(v=>{if(v)chooseRole(tk,q);});});$('#rjB').onclick=()=>{pendTeam=null;lastSig='';renderRemote(null);};return;
   }
   if(GROUP_K===undefined){
     $('#rwho').textContent='音樂搶地盤';
