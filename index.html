@@ -111,6 +111,53 @@ button.opt{cursor:pointer}button.opt:disabled{cursor:default}
 .curl{display:flex;gap:6px;margin-top:10px}.curl input{flex:1;font-size:.85em;padding:6px;border-radius:8px;border:2px solid var(--line)}
 .cdteams{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .cdt{border:2px solid var(--c);border-radius:999px;padding:0 .6em;font-weight:700;color:var(--c)}.cdt.on{background:var(--c);color:#fff}
+.gv{position:fixed;inset:0;z-index:80;background:linear-gradient(#bfe3ff,#fdf3ff);display:flex;flex-direction:column;font-family:'Noto Sans TC',sans-serif}
+.gv-top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(61,53,86,.92);color:#fff}
+.gv-ttl{font-weight:900;font-size:clamp(16px,2.4vmin,26px)}.gv-dots{flex:1;display:flex;gap:6px;justify-content:center}
+.gv-dots i{width:12px;height:12px;border-radius:50%;background:#ffffff55}.gv-dots i.on{background:#ffd34d;transform:scale(1.3)}
+.gv-b{border:none;border-radius:12px;padding:.45em .9em;font-weight:900;font-family:inherit;font-size:clamp(14px,2vmin,20px);background:#efe5d2;color:#2b2a33;cursor:pointer}
+.gv-b.big{font-size:clamp(18px,2.8vmin,30px);padding:.5em 1.2em}.gv-b.pri{background:var(--accent);color:#fff}.gv-b:disabled{opacity:.4}
+.gv-stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+.gv-cap{font-size:clamp(24px,4.6vmin,56px);font-weight:900;text-align:center;padding:10px 20px;line-height:1.35;color:#2b2a33;background:#fffdf7ee;margin:0 14px;border-radius:20px}
+.gv-cap b{color:var(--accent)}.gv-cap.in{animation:gvin .5s ease-out}
+@keyframes gvin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.gv-nav{display:flex;gap:12px;justify-content:center;padding:12px}
+.gv-map{height:100%;width:100%;display:flex;align-items:center;justify-content:center}.gv-map svg.map{height:100%;width:auto;max-width:100%;border-radius:18px}
+.gv-row{display:flex;align-items:center;gap:4vmin;height:100%}
+.gv-tab{background:#2b2a33;border-radius:28px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:gvin .6s}
+.gv-tabin{background:#fbf3e4;border-radius:16px;width:min(36vmin,420px);height:min(46vmin,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;position:relative;overflow:hidden}
+.gv-tab.gv-wide .gv-tabin{width:min(80vw,900px);height:min(48vh,480px)}
+.gv-lbl{font-weight:900;font-size:clamp(18px,3.2vmin,36px)}
+.gv-qr{position:relative;width:70%;background:#fff;padding:8px;border-radius:10px}.gv-qr svg{width:100%;height:auto;display:block}
+.gv-scan{position:absolute;left:0;right:0;height:4px;background:#e4572e;box-shadow:0 0 12px #e4572e;animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}
+.gv-or{font-size:clamp(24px,4.5vmin,50px);font-weight:900;color:#6f6a7c}
+.gv-code{display:flex;gap:1vmin}.gv-code span{width:4.6vmin;height:6.5vmin;border:3px solid #cdbf9f;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:4vmin;font-weight:900}
+.gv-code span.on{border-color:var(--accent);animation:pop .4s}
+.gv-go{background:var(--accent);color:#fff;font-weight:900;font-size:clamp(16px,2.8vmin,30px);padding:.4em 1em;border-radius:12px;opacity:.6}.gv-go.hit{opacity:1;animation:pop .5s}
+.gv-teams{display:grid;grid-template-columns:repeat(5,1fr);gap:2vmin;width:92%}
+.gv-team{border:4px solid var(--c);border-radius:18px;background:#fff;padding:1.4vmin;display:flex;flex-direction:column;align-items:center;font-size:clamp(14px,2.6vmin,28px);transition:.3s}
+.gv-team img{width:70%;border-radius:50%}.gv-team b{color:var(--c)}.gv-team.hit{background:var(--c);transform:scale(1.15)}.gv-team.hit b{color:#fff}
+.gv-finger{position:absolute;font-size:7vmin;left:50%;top:110%;transition:all 1.1s cubic-bezier(.3,.8,.3,1);z-index:3;opacity:0}.gv-finger.show{opacity:1}
+.gv-seats{position:relative;width:min(92vw,1100px);height:min(40vh,360px)}
+.gv-kid{position:absolute;top:10%;left:calc(var(--x)*16.6% + 1%);width:15%;transition:left 1s cubic-bezier(.5,.1,.3,1);display:flex;flex-direction:column;align-items:center;gap:1vmin}
+.gv-face{font-size:8vmin}.gv-no{font-weight:900;font-size:clamp(18px,3.4vmin,40px);background:#fff;border-radius:12px;padding:.1em .5em;border:3px solid #cdbf9f}
+.gv-sq{font-weight:900;font-size:clamp(20px,4vmin,46px);color:#fff;background:var(--c);border-radius:14px;padding:.1em .5em;opacity:0;transform:scale(.4);transition:.4s}
+.gv-kid.lab .gv-sq{opacity:1;transform:none}
+.gv-q{position:absolute;right:4%;top:8%;background:#fff;border-radius:20px;padding:2vmin;box-shadow:0 12px 30px rgba(0,0,0,.25);display:grid;grid-template-columns:1fr 1fr;gap:1.4vmin;width:min(34vmin,380px);animation:gvin .5s}
+.gv-q.big{position:static;width:min(60vmin,620px)}
+.gv-qt{grid-column:1/-1;font-weight:900;font-size:clamp(16px,3vmin,34px);text-align:center;background:#8e5cd9;color:#fff;border-radius:12px;padding:.3em}
+.gv-qo{border:3px solid #e6dcc8;border-radius:14px;font-size:clamp(20px,4vmin,46px);font-weight:900;text-align:center;padding:.3em;background:#fffaf0}
+.gv-qo.ok.hit{background:#e6f6ec;border-color:#2e9e5b;color:#1f6d40;animation:pop .5s}.gv-qo.ok.hit::after{content:' ✔'}
+.gv-qo.no.hit{background:#fde9e9;border-color:#d64545;color:#a03030;animation:shake .5s}.gv-qo.no.hit::after{content:' ✘'}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.gv-cd{position:absolute;bottom:6%;font-size:clamp(28px,6vmin,70px);font-weight:900;background:#fff;border-radius:20px;padding:.2em .8em;opacity:0}.gv-cd.show{opacity:1}.gv-cd b{color:var(--bad)}
+.gv-tags{position:absolute;bottom:4%;display:flex;gap:2vmin}.gv-tags span{background:var(--c);color:#fff;font-weight:900;font-size:clamp(18px,3.4vmin,40px);padding:.2em .7em;border-radius:14px;animation:gvin .6s}
+.gv-pts{display:flex;gap:5vmin}
+.gv-hex{width:20vmin;height:18vmin;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#fffdf7;display:flex;align-items:center;justify-content:center;font-size:7vmin;font-weight:900;color:#a89a7a;opacity:0;animation:hexin .6s var(--d) forwards}
+.gv-hex small{font-size:.4em;margin-left:.1em}.gv-hex.pink{background:#ffe1ea;color:#c0476d}.gv-hex.gold{background:#ffe7a8;color:#a06a00}
+@keyframes hexin{from{opacity:0;transform:scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+.gv-pts{align-items:center}.gv-trophy{font-size:18vmin;opacity:0;transform:scale(.2)}.gv-trophy.show{opacity:1;transform:none;transition:all .7s cubic-bezier(.3,1.6,.5,1)}
 /* tablet */
 #remote{min-height:100vh;display:flex;flex-direction:column}
 .rtop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--deep);color:#fff;font-weight:900;gap:10px}
@@ -1074,7 +1121,95 @@ function showJoin(){
   inp.oninput=()=>{$('#jErr').textContent='';};inp.onkeydown=e=>{if(e.key==='Enter')go();};
   $('#jGo').onclick=go;$('#jHow').onclick=showGuide;
 }
+/* ---------- 動畫版學生說明 ---------- */
+let GV=null;
 function showGuide(){
+  if(GV)GV.close();
+  const ov=document.createElement('div');ov.className='gv';
+  ov.innerHTML=`<div class="gv-top"><span class="gv-ttl">📖 音樂搶地盤・小組說明</span><span class="gv-dots"></span>
+    <button class="gv-b" data-a="snd"></button><button class="gv-b" data-a="txt">📄 文字版</button><button class="gv-b" data-a="x">✕ 關閉</button></div>
+    <div class="gv-stage"></div><div class="gv-cap"></div>
+    <div class="gv-nav"><button class="gv-b big" data-a="prev">◀ 上一步</button><button class="gv-b big" data-a="play"></button><button class="gv-b big pri" data-a="next">下一步 ▶</button></div>`;
+  document.body.appendChild(ov);
+  const st=ov.querySelector('.gv-stage'),cap=ov.querySelector('.gv-cap'),dots=ov.querySelector('.gv-dots');
+  let i=0,auto=true,voice=true,T=[],alive=true,token=0;
+  const later=(f,ms)=>{const id=setTimeout(()=>{if(alive)f();},ms);T.push(id);return id;};
+  const clear=()=>{T.forEach(clearTimeout);T=[];try{speechSynthesis.cancel();}catch(e){}};
+  const say=(txt,done)=>{const my=++token;let fin=false;const end=()=>{if(fin||my!==token)return;fin=true;done&&done();};
+    const est=Math.max(4500,txt.length*230);
+    if(voice&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance(txt.replace(/[★🔒①-⑨]/g,''));u.lang='zh-TW';u.rate=1;const v=speechSynthesis.getVoices().find(v=>/zh[-_](TW|HK)/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));if(v)u.voice=v;u.onend=()=>later(end,900);u.onerror=()=>later(end,est);speechSynthesis.speak(u);later(end,est+6000);return;}catch(e){}}
+    later(end,est);};
+  const teams=(S&&S.teams?S.teams:DEFAULT_NAMES.map((nm,k)=>({name:nm,color:TEAM_COLORS[k],av:k}))).slice(0,5).map((t,k)=>({k,name:t.name,color:t.color,av:t.av}));
+  while(teams.length<5){const k=teams.length;teams.push({k,name:DEFAULT_NAMES[k],color:TEAM_COLORS[k],av:k});}
+  const ME=4;
+  const demo=(cells,extra)=>Object.assign({mode:'brawl',map:'sky',n:5,teams,cells:cells||{},round:0,protect:0,lockSec:15,phase:'brawl',locks:['_']},extra||{});
+  const homes={h0:[ME,0,0],h1:[0,0,0],h2:[1,0,0],h3:[3,0,0],h4:[2,0,0]};
+  const map=(s,o)=>`<div class="gv-map">${mapSvg(s,Object.assign({pre:'g'},o||{}))}</div>`;
+  const tab=(inner,cls)=>`<div class="gv-tab ${cls||''}"><div class="gv-tabin">${inner}</div></div>`;
+  const finger=`<div class="gv-finger">👆</div>`;
+  const near=(st,k)=>availFor(st,k);
+  const scenes=[
+    {cap:'① 進入遊戲：用平板<b>掃 QR Code</b>，或點 <b>Classroom 連結</b>、輸入大螢幕上的 <b>6 位代碼</b>',say:'第一步，進入遊戲。用平板掃老師大螢幕上的 QR Code；或是打開 Classroom 的連結，輸入大螢幕上的六位遊戲代碼。',
+     run(){let qr='';try{const q=qrcode(0,'L');q.addData(JOIN_URL());q.make();qr=q.createSvgTag({cellSize:4,margin:1,scalable:true});}catch(e){qr='<div style="font-size:5em">▦</div>';}
+       st.innerHTML=`<div class="gv-row">${tab(`<div class="gv-lbl">📷 掃 QR Code</div><div class="gv-qr">${qr}<div class="gv-scan"></div></div>`)}<div class="gv-or">或</div>${tab(`<div class="gv-lbl">🔗 Classroom 連結</div><div class="gv-code">${'<span></span>'.repeat(6)}</div><div class="gv-go">進入遊戲 ▶</div>`,'gv-c2')}</div>`;
+       const sp=st.querySelectorAll('.gv-code span'),c=(FB_CODE||'AB3K9Z').split('');sp.forEach((e,j)=>later(()=>{e.textContent=c[j];e.classList.add('on');},1600+j*450));later(()=>st.querySelector('.gv-go').classList.add('hit'),1600+6*450+300);}},
+    {cap:'② 點自己的<b>組別</b>（例如：第五組）',say:'第二步，在平板上點自己的組別，例如第五組。',
+     run(){st.innerHTML=tab(`<div class="gv-lbl">這台平板是誰的？</div><div class="gv-teams">${teams.map(t=>`<div class="gv-team" data-k="${t.k}" style="--c:${t.color}">${BEAST[t.av]?`<img src="${BEAST[t.av]}">`:''}<b>${esc(t.name)}</b></div>`).join('')}</div>${finger}`,'gv-wide');
+       const f=st.querySelector('.gv-finger'),tgt=st.querySelector(`.gv-team[data-k="${ME}"]`);
+       later(()=>{const r=tgt.getBoundingClientRect(),R=st.querySelector('.gv-tabin').getBoundingClientRect();f.style.left=(r.left-R.left+r.width/2-20)+'px';f.style.top=(r.top-R.top+r.height/2)+'px';f.classList.add('show');},700);
+       later(()=>tgt.classList.add('hit'),1900);}},
+    {cap:'③ 依<b>座號由小到大</b>選小分隊：座號最小 → <b>5-1</b>，第二小 → <b>5-2</b>…',say:'第三步，選小分隊。請依照組員的座號由小到大排：座號最小的選五之一，第二小的選五之二，依此類推。一台平板一個小分隊。',
+     run(){const seats=[12,3,25,8,17,21],sorted=seats.slice().sort((a,b)=>a-b),c=teams[ME].color;
+       st.innerHTML=`<div class="gv-seats">${seats.map((n,j)=>`<div class="gv-kid" data-n="${n}" style="--c:${c};--x:${j}"><div class="gv-face">🙂</div><div class="gv-no">${n} 號</div><div class="gv-sq">${SQL(ME,sorted.indexOf(n))}</div></div>`).join('')}</div>`;
+       later(()=>st.querySelectorAll('.gv-kid').forEach(e=>e.style.setProperty('--x',sorted.indexOf(+e.dataset.n))),1500);
+       later(()=>{const ks=[...st.querySelectorAll('.gv-kid')].sort((x,y)=>x.dataset.n-y.dataset.n);ks.forEach((e,j)=>later(()=>{e.classList.add('lab');tone(600+j*80,.08);},j*300));},2700);}},
+    {cap:'④ 組裡任一台平板，點一座<b>閃爍的城堡</b>當本部',say:'第四步，大亂鬥開始前，組裡任何一台平板點一座閃爍的城堡，就是全組的本部。',
+     run(){const free=['h0','h1','h2','h3','h4'];const c0={h1:[0,0,0],h3:[3,0,0]};
+       st.innerHTML=map(demo(c0,{phase:'idle'}),{avail:free.filter(h=>!c0[h]),pickColor:teams[ME].color});
+       later(()=>{st.innerHTML=map(demo(Object.assign({},c0,{h0:[ME,0,0]}),{phase:'idle'}),{pop:'h0'});sfx.coin();},2600);}},
+    {cap:'⑤ 點<b>閃爍的格子</b>（要跟自己的土地相連）→ <b>答對就佔領</b>！',say:'第五步，開始搶地盤！點地圖上閃爍的格子，只有跟自己的土地相連的格子能挑戰。每一格都有一題，答對就佔領，格子會變成你們組的顏色。',
+     run(){const s0=demo(Object.assign({},homes));const av=near(s0,ME),pickId=av[0];
+       st.innerHTML=map(s0,{avail:av,pickColor:teams[ME].color});
+       later(()=>{st.insertAdjacentHTML('beforeend',`<div class="gv-q"><div class="gv-qt">挑戰空地（1 分）</div><div class="gv-qo">A</div><div class="gv-qo ok">B</div><div class="gv-qo">C</div><div class="gv-qo">D</div></div>`);},1800);
+       later(()=>{st.querySelector('.gv-qo.ok').classList.add('hit');sfx.ok();},3300);
+       later(()=>{const s1=demo(Object.assign({},homes,{[pickId]:[ME,0,0]}));st.innerHTML=map(s1,{pop:pickId});sfx.cap();
+         later(()=>{const a2=near(s1,ME).find(x=>x!==pickId&&!homes[x]);if(a2){st.innerHTML=map(demo(Object.assign({},homes,{[pickId]:[ME,0,0],[a2]:[ME,0,0]})),{pop:a2});sfx.cap();}},1600);},4300);}},
+    {cap:'⑥ <b>別組的地也能搶！</b>剛被佔領的格子會 🔒 上鎖幾秒',say:'第六步，別組的地也可以搶！剛被佔領的格子會上鎖幾秒，鎖打開以後又可以被搶。',
+     run(){const base=Object.assign({},homes);const sA=demo(base);const a=near(sA,ME);const tgt=a[0];base[tgt]=[0,0,0];
+       st.innerHTML=map(demo(base),{avail:[tgt],pickColor:teams[ME].color});
+       later(()=>{base[tgt]=[ME,0,0];st.innerHTML=map(demo(base,{locks:['_',tgt]}),{pop:tgt});sfx.steal();},2200);}},
+    {cap:'⑦ <b>答錯</b>或<b>超過時間</b>：要冷卻幾秒，才能再挑戰',say:'第七步，如果答錯了，或是超過作答時間，要冷卻幾秒鐘，倒數完才能再挑戰。',
+     run(){st.innerHTML=`<div class="gv-q big"><div class="gv-qt">挑戰內圈（2 分）</div><div class="gv-qo">A</div><div class="gv-qo">B</div><div class="gv-qo no">C</div><div class="gv-qo">D</div></div><div class="gv-cd"></div>`;
+       later(()=>{st.querySelector('.gv-qo.no').classList.add('hit');sfx.bad();},1200);
+       const cd=st.querySelector('.gv-cd');[5,4,3,2,1].forEach((n,j)=>later(()=>{cd.innerHTML=`⏳ 冷卻 <b>${n}</b> 秒`;cd.classList.add('show');tone(700,.05);},2200+j*900));
+       later(()=>{cd.innerHTML='✅ 可以再挑戰了！';},2200+5*900);}},
+    {cap:'⑧ 同組的小分隊<b>分頭進攻</b>：不能同時挑戰同一格',say:'第八步，同一組的小分隊要分頭進攻，不能同時挑戰同一格喔！',
+     run(){const base=Object.assign({},homes);const s0=demo(base);const a=near(s0,ME);
+       const ff={};if(a[0])ff[SK(ME,0)]={k:ME,s:0,id:a[0]};if(a[1])ff[SK(ME,1)]={k:ME,s:1,id:a[1]};
+       st.innerHTML=map(demo(base,{ff}),{});
+       st.insertAdjacentHTML('beforeend',`<div class="gv-tags"><span style="--c:${teams[ME].color}">${SQL(ME,0)} → 這一格</span><span style="--c:${teams[ME].color}">${SQL(ME,1)} → 另一格</span></div>`);}},
+    {cap:'⑨ 一般格 <b>1 分</b>、粉紅格 <b>2 分</b>、中央 <b>★3 分</b>；時間到，<b>分數最多的組獲勝</b>！',say:'最後是計分。一般格子一分，中央旁邊的粉紅格兩分，正中央三分。時間到的時候，土地分數最多的組獲勝！還有小分隊排行，看哪個小分隊搶最多次。加油！',
+     run(){st.innerHTML=`<div class="gv-pts"><div class="gv-hex" style="--d:0s">1<small>分</small></div><div class="gv-hex pink" style="--d:.6s">2<small>分</small></div><div class="gv-hex gold" style="--d:1.2s">★3<small>分</small></div><div class="gv-trophy">🏆</div></div>`;
+       later(()=>{st.querySelector('.gv-trophy').classList.add('show');sfx.end();},2600);}}
+  ];
+  const go=n=>{clear();i=(n+scenes.length)%scenes.length;const sc=scenes[i];
+    dots.innerHTML=scenes.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
+    cap.innerHTML=sc.cap;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in');
+    st.innerHTML='';sc.run();
+    say(sc.say,()=>{if(auto&&alive)later(()=>{if(i<scenes.length-1)go(i+1);else{auto=false;upd();}},600);});
+    ov.querySelector('[data-a="prev"]').disabled=i===0;ov.querySelector('[data-a="next"]').textContent=i===scenes.length-1?'🔁 從頭':'下一步 ▶';};
+  const upd=()=>{ov.querySelector('[data-a="play"]').textContent=auto?'⏸ 暫停自動':'▶ 自動播放';ov.querySelector('[data-a="snd"]').textContent=voice?'🔊 旁白開':'🔇 旁白關';};
+  const close=()=>{alive=false;clear();ov.remove();GV=null;};
+  GV={close};
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='x')close();else if(a==='txt'){close();showGuideText();}
+    else if(a==='prev')go(i-1);else if(a==='next')go(i+1);
+    else if(a==='play'){auto=!auto;upd();if(auto)go(i);}
+    else if(a==='snd'){voice=!voice;upd();if(!voice)try{speechSynthesis.cancel();}catch(e){}go(i);}});
+  upd();go(0);
+}
+
+function showGuideText(){
   modal({title:'📖 音樂搶地盤・小組說明',wide:true,html:`<div class="guide">
   <h3>① 進入遊戲（兩種方法選一種）</h3><ul>
   <li><b>掃 QR Code</b>：用平板相機掃老師大螢幕上的 QR Code。</li>
