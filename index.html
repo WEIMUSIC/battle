@@ -584,16 +584,17 @@ function autoHomes(){
   S.teams.forEach((t,k)=>{if(!homeOf(S,k)&&free.length)S.cells[free.pop()]=[k,0,0];});
 }
 /* ---------- 背景音樂（Suno） ---------- */
-const SONGS={boss:{name:'Frantic Boss Rush',id:'e7a6f9e4-1eec-4cf8-9f13-e6f0f6418b13'},toy:{name:'Toy March',id:'15b749fe-c1ca-4473-bfad-dfb8ecf0f830'}};
+const SONGS={boss:{name:'Frantic Boss Rush',id:'music/boss.mp3',alt:'e7a6f9e4-1eec-4cf8-9f13-e6f0f6418b13'},toy:{name:'Toy March',id:'15b749fe-c1ca-4473-bfad-dfb8ecf0f830'}};
 const BGM_DEFAULT=SONGS.boss.id;
+function songAlt(u){for(const k in SONGS){const x=SONGS[k];if(x.alt&&bgmUrl(x.id)===u)return bgmUrl(x.alt);}return null;}
 function songFor(){const m=S.bgmMode||'auto';if(S.bgmSrc)return S.bgmSrc;if(m==='boss'||m==='toy')return SONGS[m].id;return S.phase==='brawl'||(S.mode!=='brawl'&&S.started&&S.phase!=='over')?SONGS.boss.id:SONGS.toy.id;}
-let BGM=null,BGM_ON=true,BGM_BAD={};
-function bgmUrl(v){v=String(v||'').trim();if(!v)return null;const m=v.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(m)return 'https://cdn1.suno.ai/'+m[0].toLowerCase()+'.mp3';if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(\?|$)/i.test(v))return v;return null;}
+let BGM=null,BGM_ON=true,BGM_BAD={},SONGS_FB={};
+function bgmUrl(v){v=String(v||'').trim();if(!v)return null;const m=v.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(m)return 'https://cdn1.suno.ai/'+m[0].toLowerCase()+'.mp3';if(/^(https?:\/\/.+|[\w\/-]+)\.(mp3|m4a|ogg|wav)(\?|$)/i.test(v))return v;return null;}
 function bgmPlay(){
   if(IS_REMOTE||!S||!BGM_ON||S.bgm===false)return;
-  const url=bgmUrl(songFor());if(!url||BGM_BAD[url])return;
+  let url=bgmUrl(songFor());if(url&&BGM_BAD[url]&&SONGS_FB[url])url=SONGS_FB[url];if(!url||BGM_BAD[url])return;
   if(!BGM||BGM.dataset.u!==url){if(BGM)BGM.pause();BGM=new Audio(url);BGM.dataset.u=url;BGM.loop=true;BGM.volume=.35;
-    BGM.onerror=()=>{BGM_BAD[url]=1;updBgmBtn();toast('🎵 背景音樂載入失敗（請確認網路，或 Suno 歌曲是否設為公開）');BGM=null;};}
+    BGM.onerror=()=>{BGM_BAD[url]=1;const alt=songAlt(url);if(alt&&!BGM_BAD[alt]){BGM=null;SONGS_FB[url]=alt;bgmPlay();return;}updBgmBtn();toast('🎵 背景音樂載入失敗（請確認網路，或 Suno 歌曲是否設為公開）');BGM=null;};}
   BGM.play().catch(()=>{});updBgmBtn();
 }
 function bgmStop(){if(BGM)BGM.pause();updBgmBtn();}
