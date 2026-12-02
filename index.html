@@ -584,7 +584,7 @@ function autoHomes(){
   S.teams.forEach((t,k)=>{if(!homeOf(S,k)&&free.length)S.cells[free.pop()]=[k,0,0];});
 }
 /* ---------- 背景音樂（Suno） ---------- */
-const SONGS={boss:{name:'Frantic Boss Rush',id:'music/boss.mp3',alt:'e7a6f9e4-1eec-4cf8-9f13-e6f0f6418b13'},toy:{name:'Toy March',id:'15b749fe-c1ca-4473-bfad-dfb8ecf0f830'}};
+const SONGS={boss:{name:'Frantic Boss Rush',id:'music/boss.mp3',alt:'e7a6f9e4-1eec-4cf8-9f13-e6f0f6418b13'},toy:{name:'Toy March',id:'71545b96-4c31-44b8-a34d-8944a176298f',alt:'15b749fe-c1ca-4473-bfad-dfb8ecf0f830'}};
 const BGM_DEFAULT=SONGS.boss.id;
 function songAlt(u){for(const k in SONGS){const x=SONGS[k];if(x.alt&&bgmUrl(x.id)===u)return bgmUrl(x.alt);}return null;}
 function songFor(){const m=S.bgmMode||'auto';if(S.bgmSrc)return S.bgmSrc;if(m==='boss'||m==='toy')return SONGS[m].id;return S.phase==='brawl'||(S.mode!=='brawl'&&S.started&&S.phase!=='over')?SONGS.boss.id:SONGS.toy.id;}
