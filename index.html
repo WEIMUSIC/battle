@@ -48,10 +48,11 @@ button{font-family:inherit}
 .tm .nm small{display:block;font-size:.75em;color:var(--muted);font-weight:700}
 .tm .sc{font-weight:900;font-size:1.5em;color:var(--c)}
 .tm .rk{width:1.5em;font-weight:900;color:var(--muted);text-align:center}
-.log{font-size:.85em;max-height:150px;overflow:auto}
+.gcode{cursor:pointer;background:var(--deep);color:#fff;text-align:center}.gcode span{font-weight:900;font-size:1em}.gcode b{display:block;font-size:2.6em;letter-spacing:.12em;line-height:1.15;color:#ffd34d}.gcode small{display:block;font-size:.75em;opacity:.8}
+#side>*{flex:none}#side{gap:8px!important}#side .card{padding:9px 12px}.tm{padding:3px 0}.tm .av{width:34px;height:34px}.clock{font-size:1.7em}#side>.log{flex:1 1 0;min-height:44px}.log{font-size:.85em;overflow:auto}
 .log div{padding:2px 0;border-left:4px solid var(--c);padding-left:6px;margin:3px 0}
 .sidebtns{display:flex;gap:6px;flex-wrap:wrap}
-.sidebtns .btn{flex:1 1 40%;font-size:.9em;padding:.5em .6em;white-space:nowrap}
+.sidebtns{flex-wrap:nowrap!important}.sidebtns .btn{flex:1;font-size:.85em;padding:.5em .3em;white-space:nowrap}
 .rbadge{font-size:.8em;color:var(--muted);background:#f3ead8;border-radius:10px;padding:6px 10px}
 .rbadge.on{color:#1f6d40;background:#e3f4e8}
 .ov{position:fixed;inset:0;background:rgba(40,30,60,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -190,11 +191,12 @@ button.opt{cursor:pointer}button.opt:disabled{cursor:default}
   <div id="mapWrap"></div>
   <div id="side">
     <div class="card"><div class="brand">🏰 音樂搶地盤<small id="clsName"></small></div></div>
+    <div class="card gcode" id="gcode" title="點一下打開 QR Code"><span>🔑 遊戲代碼</span><b id="gcodeV">連線中…</b><small>掃 QR Code，或在 Classroom 連結輸入這 6 個字</small></div>
     <div class="card"><div id="clock" class="clock"></div></div>
     <div class="card phase" id="phase"></div>
     <div class="card" id="teams"></div>
     <div class="card log" id="log"></div>
-    <div class="sidebtns"><button class="btn" id="bConn">📱 平板連線</button><button class="btn" id="bGuide">📖 學生說明</button><button class="btn" id="bHelp">📖 規則</button><button class="btn" id="bMenu">⚙️ 選單</button></div>
+    <div class="sidebtns"><button class="btn" id="bConn">📱 連線</button><button class="btn" id="bGuide">🎬 說明</button><button class="btn" id="bHelp">📖 規則</button><button class="btn" id="bMenu">⚙️ 選單</button></div>
     <div id="remoteBadge" class="rbadge"></div>
   </div>
 </div>
@@ -722,7 +724,7 @@ function renderMap(){
   let pop=null;if(S.last&&S.last.seq!==shownSeq){pop=S.last.id;shownSeq=S.last.seq;}
   const avail=S.phase==='claim'&&!S.paused?availFor(S,k):[];
   let ban='';
-  if(S.mode==='brawl'){ban=S.phase==='idle'?'<div class="banner">🏰 各組用平板選一座城堡當本部</div>':S.phase==='brawl'?'<div class="banner">⚔️ 大亂鬥！用平板點格子答題搶地</div>':'';}
+  if(S.mode==='brawl'){ban=S.phase==='idle'?`<div class="banner">🏰 各組用平板選城堡　🔑 代碼 <b style="color:#ffd34d;letter-spacing:.1em">${FB_CODE||'…'}</b></div>`:S.phase==='brawl'?'<div class="banner">⚔️ 大亂鬥！用平板點格子答題搶地</div>':'';}
   else if(S.phase==='claim'){const t=S.teams[k];ban=`<div class="banner"><b style="background:${t.color}">${esc(t.name)}</b> ${S.pick.none?'沒有可以佔的地…':`選地中 <span data-t="p">${pLeft()}</span> 秒`}　<small>（第 ${S.pick.qi+1}/${S.pick.queue.length} 個）</small></div>`;}
   else if(S.phase==='idle'&&S.round===0)ban='<div class="banner">按右邊「▶ 出題」開始遊戲</div>';
   else if(S.timeUp&&S.phase!=='over')ban='<div class="banner" style="background:var(--bad)">⏰ 時間到！這一輪結束後結算</div>';
@@ -1000,7 +1002,7 @@ async function hostConnect(){
   if(IS_REMOTE||!S)return;
   if(!S.roomCode)S.roomCode=newRoomCode();save();
   if(ROOM&&FB_CODE===S.roomCode){updateBadge();broadcast(true);return;}
-  await connectFB(S.roomCode);
+  await connectFB(S.roomCode);render();
 }
 function buildState(){
   if(!S)return{mode:'setup'};
@@ -1053,6 +1055,7 @@ function deviceSummary(){
   return{tch:ps.filter(p=>p.presence.role==='remote').length,gs:[...new Set(ps.filter(p=>p.presence.role==='group').map(p=>+p.presence.k))].sort((a,b)=>a-b),main:ps.filter(p=>p.presence.role==='main').length};
 }
 function updateBadge(){
+  const gv=$('#gcodeV');if(gv&&!IS_REMOTE)gv.textContent=FB_CODE||(location.protocol==='file:'&&!MOCK?'（需上網版）':'連線中…');
   const b=$('#remoteBadge');
   if(b&&!IS_REMOTE){
     if(!ROOM){b.className='rbadge';b.textContent=location.protocol==='file:'&&!MOCK?'📱 平板連線：要先放上 GitHub Pages 才能連線':'📱 平板連線：未連線';}
@@ -1112,7 +1115,7 @@ const JOIN_URL=()=>location.origin+location.pathname+'?join';
 function showJoin(){
   $('#app').style.display='none';$('#remote').hidden=false;$('#rwho').textContent='🏰 音樂搶地盤';$('#rcode').textContent='';
   $('#rbody').innerHTML=`<div class="rjoin" style="max-width:520px;margin:8vh auto 0;text-align:center"><h2>輸入遊戲代碼</h2>
-    <div style="color:var(--muted);margin-bottom:10px">代碼在老師大螢幕的右下角（6 個英文字母和數字）</div>
+    <div style="color:var(--muted);margin-bottom:10px">代碼在老師大螢幕右上方的「🔑 遊戲代碼」（6 個英文字母和數字）</div>
     <input id="jCode" maxlength="6" autocomplete="off" autocapitalize="characters" style="font-size:2.4em;font-weight:900;letter-spacing:.25em;text-align:center;width:100%;padding:10px;border-radius:16px;border:3px solid var(--line);text-transform:uppercase;font-family:inherit">
     <div id="jErr" style="color:var(--bad);min-height:1.4em;margin-top:6px"></div>
     <button class="btn primary big" id="jGo" style="width:100%">進入遊戲 ▶</button>
@@ -1214,7 +1217,7 @@ function showGuideText(){
   modal({title:'📖 音樂搶地盤・小組說明',wide:true,html:`<div class="guide">
   <h3>① 進入遊戲（兩種方法選一種）</h3><ul>
   <li><b>掃 QR Code</b>：用平板相機掃老師大螢幕上的 QR Code。</li>
-  <li><b>點 Classroom 連結</b>：打開 Google Classroom 的貼文，點遊戲網址，再輸入大螢幕右下角的 <b>6 位遊戲代碼</b>。</li></ul>
+  <li><b>點 Classroom 連結</b>：打開 Google Classroom 的貼文，點遊戲網址，再輸入大螢幕右上方的 <b>🔑 6 位遊戲代碼</b>。</li></ul>
   <h3>② 選組別和小分隊</h3><ul>
   <li>先點自己的<b>組別</b>（例如第五組）。</li>
   <li>再依組員<b>座號由小到大</b>選小分隊：座號最小的選 <b>5-1</b>，第二小的選 <b>5-2</b>，依此類推。一台平板一個小分隊。</li>
@@ -1366,7 +1369,7 @@ function renderRemote(st){
 
 /* ---------- 啟動 ---------- */
 setInterval(tick,250);
-$('#bConn').onclick=showConnect;$('#bGuide').onclick=showGuide;$('#bHelp').onclick=showHelp;$('#bMenu').onclick=showMenu;
+$('#bConn').onclick=showConnect;$('#gcode').onclick=showConnect;$('#bGuide').onclick=showGuide;$('#bHelp').onclick=showHelp;$('#bMenu').onclick=showMenu;
 if(qs.get('room'))startTablet();else if(qs.has('join'))showJoin();else showSetup();
 </script>
 </body>
