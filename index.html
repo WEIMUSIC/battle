@@ -898,7 +898,7 @@ function showSetup(){
   const names=p.names.slice();
   const drawNames=()=>{const n=+q('#sN').value;q('#sNames').innerHTML=Array.from({length:n},(_,k)=>`<input type="text" data-k="${k}" value="${esc(names[k]||DEFAULT_NAMES[k])}" style="--c:${TEAM_COLORS[k]}">`).join('');
     q('#sNames').querySelectorAll('input').forEach(i=>i.oninput=()=>names[+i.dataset.k]=i.value.trim());};
-  const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[10,15,20,25,30,40],p.min,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
+  const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[3,5,10,15,20,25,30,40],p.min,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
   const drawMode=()=>{const b=q('#sMode').value==='brawl';ov.querySelectorAll('.onlyB').forEach(e=>e.style.display=b?'':'none');ov.querySelectorAll('.onlyC').forEach(e=>e.style.display=b?'none':'');if(b&&q('#sEnd').value!=='time'){q('#sEnd').value='time';drawEnd();}};
   drawNames();drawEnd();drawMode();q('#sN').onchange=drawNames;q('#sEnd').onchange=drawEnd;q('#sMode').onchange=drawMode;
   q('#sHelp').onclick=showHelp;q('#sBank').onclick=()=>showBank('six8');
