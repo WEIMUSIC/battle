@@ -162,6 +162,31 @@ button.opt{cursor:pointer}button.opt:disabled{cursor:default}
 .gv-hex small{font-size:.4em;margin-left:.1em}.gv-hex.pink{background:#ffe1ea;color:#c0476d}.gv-hex.gold{background:#ffe7a8;color:#a06a00}
 @keyframes hexin{from{opacity:0;transform:scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
 .gv-pts{align-items:center}.gv-badge{background:#fff;border:5px solid var(--c);border-radius:26px;padding:2vmin 3vmin;text-align:center;opacity:0;animation:hexin .6s var(--d) forwards}.gv-badge div{font-size:12vmin}.gv-badge b{font-size:clamp(20px,3.8vmin,44px);color:var(--c)}.gv-trophy{font-size:18vmin;opacity:0;transform:scale(.2)}.gv-trophy.show{opacity:1;transform:none;transition:all .7s cubic-bezier(.3,1.6,.5,1)}
+.home{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'Noto Sans TC',sans-serif}
+.home-bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(3px) saturate(1.15);animation:hbg 30s ease-in-out infinite alternate}
+@keyframes hbg{from{transform:scale(1.05)}to{transform:scale(1.15) translateY(-10px)}}
+.home-veil{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,250,240,.55),rgba(60,40,110,.35))}
+.home-in{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2.2vmin;padding:20px}
+.home-crown{font-size:9vmin;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+@keyframes float{50%{transform:translateY(-12px)}}
+.home-title{margin:0;font-size:clamp(48px,11vmin,140px);font-weight:900;line-height:1;color:#fff;letter-spacing:.06em;
+  -webkit-text-stroke:6px #3d3556;paint-order:stroke fill;text-shadow:0 8px 0 #3d3556,0 14px 24px rgba(0,0,0,.35);animation:titin .9s cubic-bezier(.3,1.5,.5,1)}
+.home-title span{color:#ffd34d}
+@keyframes titin{from{opacity:0;transform:scale(.4) rotate(-6deg)}to{opacity:1;transform:none}}
+.home-sub{font-size:clamp(18px,3.4vmin,40px);font-weight:900;color:#3d3556;background:#fffdf7e6;padding:.25em 1em;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.home-beasts{display:flex;gap:2.4vmin;margin:1vmin 0}
+.hb{display:flex;flex-direction:column;align-items:center;opacity:0;animation:hbin .6s var(--d) forwards,float 2.6s calc(var(--d) + .6s) ease-in-out infinite}
+.hb img{width:clamp(60px,11vmin,130px);height:clamp(60px,11vmin,130px);border-radius:50%;border:6px solid var(--c);background:#fff;object-fit:cover;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.hb b{margin-top:-14px;background:var(--c);color:#fff;font-size:clamp(13px,2.2vmin,24px);padding:.1em .7em;border-radius:999px;border:3px solid #fff}
+@keyframes hbin{from{opacity:0;transform:translateY(40px) scale(.5)}to{opacity:1;transform:none}}
+.home-btns{display:flex;gap:3vmin;margin-top:1vmin}
+.hbtn{border:none;border-radius:28px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;padding:1.6vmin 5vmin;min-width:clamp(200px,30vmin,380px);color:#fff;box-shadow:0 10px 0 rgba(0,0,0,.2),0 16px 30px rgba(0,0,0,.25);transition:transform .15s}
+.hbtn:hover{transform:translateY(-4px)}.hbtn:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.hbtn span{font-size:clamp(34px,6vmin,70px)}.hbtn b{font-size:clamp(24px,4.4vmin,52px)}.hbtn small{font-size:clamp(13px,2vmin,22px);opacity:.9}
+.hbtn.t{background:linear-gradient(#f0743f,#e4572e)}.hbtn.s{background:linear-gradient(#5aa2ff,#2e7de0)}
+.home-mini{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center}
+.hlink{border:none;border-radius:999px;background:#fffdf7e6;color:#3d3556;font-weight:900;font-family:inherit;font-size:clamp(14px,2.2vmin,24px);padding:.4em 1.1em;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.hlink.r{background:#ffd34d}
 /* tablet */
 #remote{min-height:100vh;display:flex;flex-direction:column}
 .rtop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--deep);color:#fff;font-weight:900;gap:10px}
@@ -953,7 +978,7 @@ function showSetup(){
     <label class="chk"><input type="checkbox" id="sBgm" ${p.bgm!==false?'checked':''}> 🎵 背景音樂</label>
     <div style="font-size:.85em;margin:2px 0 0 26px;color:var(--muted)">${sel('sBgmMode',['auto','boss','toy'],p.bgmMode||'auto',x=>x==='auto'?'自動：等待／選城堡／結算放〈Toy March〉，開戰放〈Frantic Boss Rush〉':x==='boss'?'只放〈Frantic Boss Rush〉（遊戲進行時）':'只放〈Toy March〉（遊戲進行時）')}
     <div style="margin-top:4px">其他歌：貼上 Suno 歌曲頁網址（suno.com/song/… 長代碼）或 mp3 網址，會取代上面的選擇；留空＝用上面的設定</div><input type="text" id="sBgmSrc" value="${esc(p.bgmSrc||'')}" placeholder="https://suno.com/song/xxxxxxxx-xxxx-…" style="margin-top:4px"></div>
-    <div class="btns"><button class="btn" id="sBank">📚 檢查題庫</button><button class="btn" id="sHelp">📖 規則</button><button class="btn primary big" id="sGo">開始新的一局</button></div></div>`;
+    <div class="btns"><button class="btn" id="sHome" style="margin-right:auto">← 首頁</button><button class="btn" id="sBank">📚 檢查題庫</button><button class="btn" id="sHelp">📖 規則</button><button class="btn primary big" id="sGo">開始新的一局</button></div></div>`;
   document.body.appendChild(ov);
   const q=s=>ov.querySelector(s);
   const names=p.names.slice();
@@ -962,7 +987,7 @@ function showSetup(){
   const drawEnd=()=>{q('#sEndBox').innerHTML=q('#sEnd').value==='time'?`<label>遊戲時間</label>${sel('sMin',[3,5,10],[3,5,10].includes(+p.min)?p.min:10,x=>x+' 分鐘')}`:`<label>題數</label>${sel('sRounds',[5,8,10,12,15,20],p.rounds,x=>x+' 題')}`;};
   const drawMode=()=>{const b=q('#sMode').value==='brawl';ov.querySelectorAll('.onlyB').forEach(e=>e.style.display=b?'':'none');ov.querySelectorAll('.onlyC').forEach(e=>e.style.display=b?'none':'');if(b&&q('#sEnd').value!=='time'){q('#sEnd').value='time';drawEnd();}};
   drawNames();drawEnd();drawMode();q('#sN').onchange=drawNames;q('#sEnd').onchange=drawEnd;q('#sMode').onchange=drawMode;
-  q('#sHelp').onclick=showHelp;q('#sBank').onclick=()=>showBank('six8');
+  q('#sHelp').onclick=showHelp;q('#sHome').onclick=()=>{ov.remove();showHome();};q('#sBank').onclick=()=>showBank('six8');
   if(q('#sRes'))q('#sRes').onclick=()=>{S=cur;S.paused=true;S.rem={q:S.phase==='q'?S.qTime*1000:null,p:S.phase==='claim'&&S.pick&&S.pick.deadline?S.pickTime*1000:null};ov.remove();startHost();toast('已接回上一局（目前暫停中，按 ▶ 繼續）');};
   q('#sGo').onclick=()=>{
     const cfg={mode:q('#sMode').value,sq:+q('#sSq').value,bTime:+q('#sBt').value,map:q('#sMap').value,wrongCd:+q('#sWcd').value,lockSec:+q('#sLock').value,className:q('#sCls').value.trim(),n:+q('#sN').value,topic:q('#sTopic').value,level:+q('#sLv').value,qTime:+q('#sQt').value,pickTime:+q('#sPt').value,
@@ -1170,6 +1195,35 @@ async function showConnect(){
 
 /* ---------- 平板端 ---------- */
 const JOIN_URL=()=>location.origin+location.pathname+'?join';
+function showHome(){
+  document.querySelectorAll('.ov,.home').forEach(o=>o.remove());
+  const cur=loadCur(),hasCur=cur&&cur.phase!=='over';
+  const el=document.createElement('div');el.className='home';
+  el.innerHTML=`<div class="home-bg" style="background-image:url(${bgUrl('sky5')})"></div><div class="home-veil"></div>
+    <div class="home-in">
+      <div class="home-crown">🏰</div>
+      <h1 class="home-title"><span>音樂</span>搶地盤</h1>
+      <div class="home-sub">答對音樂題目，搶下天空棋盤！</div>
+      <div class="home-beasts">${[0,1,2,3,4].map(k=>`<div class="hb" style="--c:${TEAM_COLORS[k]};--d:${k*.12}s"><img src="${BEAST[TEAM_AV[k]]}"><b>${DEFAULT_NAMES[k]}</b></div>`).join('')}</div>
+      <div class="home-btns">
+        <button class="hbtn t" id="hT"><span>👩‍🏫</span><b>老師開新局</b><small>電腦投影用</small></button>
+        <button class="hbtn s" id="hS"><span>📱</span><b>學生加入</b><small>輸入 6 位遊戲代碼</small></button>
+      </div>
+      ${hasCur?`<button class="hlink r" id="hR">▶ 繼續上一局：${esc(cur.className||'未命名班級')}</button>`:''}
+      <div class="home-mini"><button class="hlink" id="hG">🎬 遊戲說明動畫</button><button class="hlink" id="hB">📚 檢查題庫</button><button class="hlink" id="hM">🎵 音樂：開</button></div>
+    </div>`;
+  document.body.appendChild(el);
+  const q=x=>el.querySelector(x);
+  let music=true;const play=()=>{if(!music)return;const u=bgmUrl(SONGS.toy.id);if(!BGM||BGM.dataset.u!==u){if(BGM)BGM.pause();BGM=new Audio(u);BGM.dataset.u=u;BGM.loop=true;BGM.volume=.3;BGM.onerror=()=>{const a=bgmUrl(SONGS.toy.alt);if(a&&BGM&&BGM.src!==a){BGM.src=a;BGM.play().catch(()=>{});}};}BGM.play().catch(()=>{});};
+  el.addEventListener('pointerdown',play,{once:true});
+  q('#hM').onclick=e=>{e.stopPropagation();music=!music;q('#hM').textContent='🎵 音樂：'+(music?'開':'關');if(music)play();else if(BGM)BGM.pause();};
+  const leave=()=>{el.remove();};
+  q('#hT').onclick=()=>{leave();showSetup();};
+  q('#hS').onclick=()=>{if(BGM)BGM.pause();location.href=location.pathname+'?join'+(MOCK?'&mock=1':'');};
+  q('#hG').onclick=()=>showGuide();
+  q('#hB').onclick=()=>showBank('six8');
+  if(q('#hR'))q('#hR').onclick=()=>{leave();S=cur;S.paused=true;S.rem={q:S.phase==='q'?S.qTime*1000:null,p:S.phase==='claim'&&S.pick&&S.pick.deadline?S.pickTime*1000:null};startHost();toast('已接回上一局（目前暫停中，按 ▶ 繼續）');};
+}
 function showJoin(){
   $('#app').style.display='none';$('#remote').hidden=false;$('#rwho').textContent='🏰 音樂搶地盤';$('#rcode').textContent='';
   $('#rbody').innerHTML=`<div class="rjoin" style="max-width:520px;margin:8vh auto 0;text-align:center"><h2>輸入遊戲代碼</h2>
@@ -1437,7 +1491,7 @@ function renderRemote(st){
 /* ---------- 啟動 ---------- */
 setInterval(tick,250);
 $('#bConn').onclick=showConnect;$('#bBgm').onclick=()=>{BGM_ON=!(BGM_ON&&BGM&&!BGM.paused);if(BGM_ON){if(S)S.bgm=true;bgmPlay();}else bgmStop();};$('#gcode').onclick=showConnect;$('#bGuide').onclick=showGuide;$('#bHelp').onclick=showHelp;$('#bMenu').onclick=showMenu;
-if(qs.get('room'))startTablet();else if(qs.has('join'))showJoin();else showSetup();
+if(qs.get('room'))startTablet();else if(qs.has('join'))showJoin();else showHome();
 </script>
 </body>
 </html>
