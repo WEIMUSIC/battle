@@ -24,7 +24,12 @@ button{font-family:inherit}
 .cell .base{stroke:#bcae8e;stroke-width:2.5}
 .cell text{font-weight:900;pointer-events:none;font-family:'Noto Sans TC',sans-serif}
 .cell.sel{cursor:pointer}
-.cell.sel .ring{fill:none;stroke-width:7;stroke-dasharray:10 7;animation:spin 1.2s linear infinite}
+.cell.sel .ring{fill:none;stroke-width:9;stroke-linejoin:round;animation:ringp .8s ease-in-out infinite}
+.cell.sel .glow{pointer-events:none;animation:glowp .8s ease-in-out infinite}
+.cell.sel .tapme{pointer-events:none;animation:tapb .8s ease-in-out infinite}
+@keyframes ringp{0%,100%{stroke-opacity:1;stroke-width:9}50%{stroke-opacity:.55;stroke-width:4}}
+@keyframes glowp{0%,100%{fill-opacity:.55}50%{fill-opacity:.12}}
+@keyframes tapb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes spin{to{stroke-dashoffset:-34}}
 .cell.pop{animation:pop .7s ease-out;transform-box:fill-box;transform-origin:center}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
@@ -532,8 +537,9 @@ function availFor(st,k){
   });
 }
 function mapSvg(st,opt={}){
-  const g=G(st),avail=new Set(opt.avail||[]),pc=opt.pickColor||'#e4572e',pre=opt.pre||'m';
-  let s=`<svg viewBox="${g.vb}" class="map" preserveAspectRatio="xMidYMid meet"><defs>`;
+  const g=G(st),avail=new Set(opt.avail||[]),pc=opt.pickColor||'#e4572e',pre=opt.pre||'m',veil=avail.size>0&&opt.dim!==false;let selBuf='';
+  let vb=g.vb;if(opt.zoom&&g.isle){const cs=Object.values(g.cells);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;cs.forEach(c=>{x0=Math.min(x0,c.x-c.r-14);y0=Math.min(y0,c.y-c.r-30);x1=Math.max(x1,c.x+c.r+14);y1=Math.max(y1,c.y+c.r+22);});vb=`${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1-x0).toFixed(0)} ${(y1-y0).toFixed(0)}`;}
+  let s=`<svg viewBox="${vb}" class="map" preserveAspectRatio="xMidYMid meet"><defs>`;
   Object.values(g.cells).filter(c=>c.kind==='h').forEach(c=>s+=`<clipPath id="${pre}cp${c.id}"><circle cx="${c.x}" cy="${c.y}" r="${c.r-5}"/></clipPath>`);
   s+='</defs>';
   if(g.isle)s+=`<image href="${bgUrl(g.isle.key)}" x="0" y="0" width="${g.isle.w*g.isle.sc}" height="${g.isle.h*g.isle.sc}"/>`;
@@ -542,6 +548,9 @@ function mapSvg(st,opt={}){
     const pop=opt.pop===c.id?' pop':'';
     if(c.kind==='h'){
       const ho=ownerOf(st.cells,c.id),t=ho>=0?st.teams[ho]:null,hsel=avail.has(c.id);
+      if(!t&&hsel&&veil){const s0=s;s='';
+        s+=`<g class="cell sel" data-id="${c.id}"><circle class="ring" cx="${c.x}" cy="${c.y}" r="${c.r+8}" stroke="${pc}"/><circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="rgba(255,255,255,.75)" stroke="#fff" stroke-width="3"/><circle class="glow" cx="${c.x}" cy="${c.y}" r="${c.r}" fill="${pc}"/><text x="${c.x}" y="${c.y+c.r*.35}" text-anchor="middle" font-size="${c.r}" fill="#3d3556" font-weight="900">?</text><text class="tapme" x="${c.x}" y="${c.y-c.r-6}" text-anchor="middle" font-size="${Math.max(16,c.r*.8)}">👇</text></g>`;
+        selBuf+=s;s=s0;return;}
       if(!t&&g.painted){s+=`<g class="cell${hsel?' sel':''}" data-id="${c.id}">${hsel?`<circle class="ring" cx="${c.x}" cy="${c.y}" r="${c.r+6}" stroke="${pc}"/>`:''}<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="rgba(255,255,255,.01)"/></g>`;return;}
       if(!t){s+=`<g class="cell${hsel?' sel':''}" data-id="${c.id}">${hsel?`<circle class="ring" cx="${c.x}" cy="${c.y}" r="${c.r+7}" stroke="${pc}"/>`:''}<circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/><text x="${c.x}" y="${c.y+8}" text-anchor="middle" font-size="22" fill="#3d3556">?</text></g>`;return;}
       const img=BEAST[t.av];
@@ -553,21 +562,26 @@ function mapSvg(st,opt={}){
       return;
     }
     const o=ownerOf(st.cells,c.id),t=o>=0?st.teams[o]:null,sel=avail.has(c.id);
-    const fill=t?t.color:c.kind==='c'?'#ffe7a8':(c.kind==='b'||c.kind==='r')?'#ffe1ea':g.isle?'#fff8e8':'#fffdf7';
+    const fill=t?t.color:c.kind==='c'?'#ffe7a8':(c.kind==='b'||c.kind==='r')?'#ffe1ea':'#fffdf7';
     const shape=(rad,ex)=>c.hex?`<polygon points="${[0,1,2,3,4,5].map(j=>{const a=(-90+60*j)*Math.PI/180;return (c.x+rad*Math.cos(a)).toFixed(1)+','+(c.y+rad*Math.sin(a)*c.ky).toFixed(1);}).join(' ')}" ${ex}/>`:`<circle cx="${c.x}" cy="${c.y}" r="${rad}" ${ex}/>`;
+    const p0=s.length;
     s+=`<g class="cell${sel?' sel':''}${pop}" data-id="${c.id}">`;
-    if(sel)s+=shape((c.hex||c.r)+(c.hex?3:7),`class="ring" stroke="${(opt.fort||[]).includes(c.id)?'#f5b300':pc}"${c.hex?' style="stroke-width:5"':''}`);
-    if(g.painted&&!t){s+=shape(c.hex,'fill="rgba(255,255,255,.01)" style="stroke:none"');}
+    const rc=(opt.fort||[]).includes(c.id)?'#f5b300':pc;
+    if(sel)s+=shape((c.hex||c.r)+(c.hex?4:8),`class="ring" stroke="${rc}"`);
+    if(g.painted&&!t&&!sel){s+=shape(c.hex,'fill="rgba(255,255,255,.01)" style="stroke:none"');}
     else{s+=shape(c.hex||c.r,`class="base" fill="${fill}"${t?` stroke="${g.painted?'#fff':t.color}"`:''}${g.painted?' fill-opacity=".88"':''}`);
     const fs=c.kind==='c'?(c.r>30?26:20):c.r>22?20:16;
     s+=`<text x="${c.x}" y="${c.y+fs*.36}" text-anchor="middle" font-size="${fs}" fill="${t?'#fff':c.kind==='c'?'#a06a00':(c.kind==='b'||c.kind==='r')?'#c0476d':'#a89a7a'}">${c.kind==='c'?'★'+c.pts:c.pts}</text>`;}
+    if(sel){s+=shape(c.hex||c.r,`class="glow" fill="${rc}"`);s+=`<text class="tapme" x="${c.x}" y="${c.y-(c.hex?c.hex*c.ky:c.r)-4}" text-anchor="middle" font-size="${Math.max(14,c.r*.9)}">👇</text>`;}
     const br=Math.min(11,c.r*.45);
     if(t&&lvlOf(st,c.id)===2){s+=shape((c.hex||c.r)*.74,'fill="none" stroke="#ffd34d" stroke-width="3.5"');s+=`<text x="${c.x-c.r*.75}" y="${c.y+c.r*.85}" text-anchor="middle" font-size="${Math.max(10,c.r*.55)}">🛡️</text>`;}
     if(isProtected(st,c.id))s+=`<circle cx="${c.x+c.r*.72}" cy="${c.y-c.r*.72}" r="${br}" fill="#fff" stroke="${t.color}" stroke-width="2"/><text x="${c.x+c.r*.72}" y="${c.y-c.r*.72+br*.45}" text-anchor="middle" font-size="${br*1.1}">🔒</text>`;
     if(st.ff){const at=Object.values(st.ff).filter(f=>f&&f.id===c.id&&st.teams[f.k]);
       at.forEach((f,j)=>{const kk=f.k;const mr=c.hex?Math.min(7,c.r*.32):8,x=c.x-(at.length-1)*mr*1.1+j*mr*2.2,y=c.hex?c.y+c.r*.62:c.y+c.r+3;s+=`<circle cx="${x}" cy="${y}" r="${mr}" fill="${st.teams[+kk].color}" stroke="#fff" stroke-width="2.5"/>`;});}
     s+='</g>';
+    if(sel&&veil){selBuf+=s.slice(p0);s=s.slice(0,p0);}
   });
+  if(veil&&selBuf)s+=`<rect x="-2000" y="-2000" width="6000" height="6000" fill="rgba(25,15,55,.42)" pointer-events="none"/>`+selBuf;
   return s+'</svg>';
 }
 const SK=(k,s)=>k+'_'+(s||0),SQL=(k,s)=>`${k+1}-${(s||0)+1}`;
@@ -1407,7 +1421,7 @@ function renderRemote(st){
   showAch(st.ach||[]);
   let pop=null;if(st.last&&st.last.seq!==remoteSeq){pop=st.last.id;remoteSeq=st.last.seq;}
   const stat=me?`<div class="rstat" style="--c:${me.color}">${BEAST[me.av]?`<img src="${BEAST[me.av]}" style="width:44px;height:44px;border-radius:50%">`:''}<span>${me.cnt} 塊地・⭐ ${me.star||0}</span><span class="sc">${me.score} 分</span></div>`:'';
-  const map=(o={})=>`<div class="rmap">${mapSvg(st,Object.assign({pre:'r',pop},o))}</div>`;
+  const map=(o={})=>`<div class="rmap">${mapSvg(st,Object.assign({pre:'r',pop,zoom:true},o))}</div>`;
   if(st.paused&&st.phase!=='over'){box.innerHTML=`${stat}<div class="rbig">⏸ 暫停中</div>${map()}${T?'<div class="rctl"><button class="btn primary big" id="tPause">▶ 繼續</button></div>':''}`;const b=$('#tPause');if(b)b.onclick=()=>sendCmd({a:'t',op:'pause'});return;}
   if(st.mode==='brawl'&&(st.phase==='idle'||st.phase==='brawl')){
     if(st.phase==='idle'){
